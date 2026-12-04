@@ -1,0 +1,117 @@
+# acik-hukuk
+
+Codex'e (ve Claude'a) **Türk içtihatı ve mevzuatı** araması kazandıran ücretsiz, açık kaynak paket.
+
+- **İçtihat:** Yargıtay, Anayasa Mahkemesi (bireysel başvuru + norm denetimi); Bölge Adliye / ilk derece (UYAP Emsal) ve Danıştay — *bkz. Bilinen sınırlar*
+- **Mevzuat:** mevzuat.gov.tr'deki güncel kanun metinleri, madde madde
+- **Skill'ler:** `hukuki-arastirma` (künyesi doğrulanmış araştırma notu), `dilekce-taslak`
+
+Kararlar ve maddeler **resmî kaynaktan** çekilir; yapay zekânın karar numarası uydurmaması için
+künye her zaman araç çıktısından alınır. Her şey sizin bilgisayarınızda çalışır, ek ücret yoktur
+(Codex, ChatGPT aboneliğinize dahildir).
+
+> ⚠️ **Müvekkil gizliliği:** Codex'e yazdığınız her şey OpenAI'ın sunucularına gider.
+> Avukatlık Kanunu m.36 (sır saklama) ve KVKK gereği müvekkil adı, TC kimlik no, adres, dosya
+> numarası gibi bilgileri **yazmayın**; "Müvekkil A", "davalı şirket" gibi maskeleyin.
+
+---
+
+## Kurulum (bir kez, ~3 dakika)
+
+Önce **Codex masaüstü uygulaması** kurulu ve ChatGPT hesabınızla giriş yapılmış olmalı.
+
+### Windows
+
+1. Başlat menüsüne **PowerShell** yazın ve açın (yönetici olarak açmanıza gerek yok).
+2. Aşağıdaki satırı kopyalayın, PowerShell'e yapıştırın (sağ tık) ve **Enter**'a basın:
+
+   ```powershell
+   irm https://raw.githubusercontent.com/hamzakabakcili-ui/acik-hukuk/main/kurulum/windows.ps1 | iex
+   ```
+
+3. Sonunda `✓ Mevzuat` ve `✓ Yargıtay` satırlarını görmelisiniz.
+4. **Codex uygulamasını tamamen kapatın** (sağ alttaki simge tepsisinden de çıkın) ve yeniden açın.
+
+### Mac
+
+1. **Terminal** uygulamasını açın (Spotlight: ⌘ + Boşluk → "Terminal").
+2. Aşağıdaki satırı yapıştırıp **Enter**'a basın:
+
+   ```bash
+   curl -LsSf https://raw.githubusercontent.com/hamzakabakcili-ui/acik-hukuk/main/kurulum/mac.sh | bash
+   ```
+
+3. Codex uygulamasından **çıkın** (⌘ + Q) ve yeniden açın.
+
+### Çalıştığını kontrol edin
+
+Codex'te yeni bir sohbet açıp şunu yazın:
+
+> Kira tespit davasında hakkaniyet indirimi hakkında Yargıtay kararları bul, TBK m.344'ü de getir.
+
+Codex `acik-hukuk` araçlarını kullanmak için izin isteyebilir; izin verin. Ayarlar → MCP
+bölümünde `acik-hukuk` görünmelidir.
+
+---
+
+## Kullanım örnekleri
+
+- "İşe iade davasında geçerli fesih — performans düşüklüğü konusunda son Yargıtay kararlarını araştır."
+- "Bu olaya göre bir itirazın iptali dava dilekçesi taslağı hazırla: …" (bilgileri maskeleyin)
+- "Danıştay'ın imar para cezalarında savunma alınmaması hakkındaki kararlarını bul."
+- "TMK m.166'yı ve evlilik birliğinin temelinden sarsılması hakkında 3 güncel karar getir."
+
+## Güncelleme
+
+Kurulum satırını yeniden çalıştırmanız yeterli; en son sürüm kurulur ve ayarlar yenilenir.
+
+## Kaldırma
+
+```bash
+acik-hukuk kaldir
+uv tool uninstall acik-hukuk
+```
+
+(Windows'ta komut bulunamazsa önce `$env:Path = "$env:USERPROFILE\.local\bin;$env:Path"` yazın.)
+
+---
+
+## Sorun giderme
+
+| Sorun | Çözüm |
+|---|---|
+| Codex araçları görmüyor | Uygulamayı tamamen kapatıp açın. Hâlâ yoksa kurulum satırını yeniden çalıştırın. |
+| Codex açılışta takılıyor | `~/.codex/config.toml` bozulmuş olabilir. Aynı klasördeki `config.toml.yedek-…` dosyasını geri koyun. |
+| "Erişim durdu / captcha" hatası | Resmî site geçici olarak sınırlamıştır; birkaç dakika bekleyin. Sunucu kasıtlı olarak tekrar denemez. |
+| Windows'ta "running scripts is disabled" | Satırın başına şunu ekleyin: `Set-ExecutionPolicy -Scope Process Bypass;` |
+| Codex WSL modunda çalışıyor (Windows) | Kurulumu WSL terminalinde Mac/Linux satırıyla yapın. |
+
+## Bilinen sınırlar (Aralık 2026)
+
+- **Danıştay ve UYAP Emsal (BAM / ilk derece):** Bu iki site otomatik istekleri bot korumasıyla
+  engelliyor (HTTP 405). Araç tarayıcı taklidi yapmaz; bu mahkemeler için Codex sizi resmî siteye
+  yönlendirir: karararama.danistay.gov.tr, emsal.uyap.gov.tr. Yargıtay ve AYM çalışıyor.
+- Mevzuat **güncel** metindir; olay tarihindeki eski hâli için mevzuat.gov.tr'deki değişiklik geçmişine bakın.
+
+## Teknik ayrıntılar
+
+- Kurulum `uv` ile `acik-hukuk` programını kurar, `~/.codex/config.toml`'a `[mcp_servers.acik-hukuk]`
+  bloğunu (önce yedek alarak) yazar ve skill'leri `~/.agents/skills/` altına kopyalar.
+  `~/.claude` klasörü varsa skill'ler `~/.claude/skills/` altına da kopyalanır.
+- Komutlar: `acik-hukuk kur | kaldir | dene | sunucu`.
+- Araçlar: `ictihat_ara`, `karar_getir`, `madde_getir`, `mevzuat_ara`, `kanun_metni_getir`,
+  `bilinen_kanunlar`. Uzun metinler ~12.000 karakterlik parçalar hâlinde döner (token tasarrufu).
+- Kaynak sitelere saniyede en çok bir istek gönderilir; sunucu kendini User-Agent ile tanıtır.
+
+## Teşekkür ve lisans
+
+Kaynak sitelere bağlanan kod, Aydın Can Polatkan'ın
+[turk-hukuku-ictihat-mcp](https://github.com/aydincan/turk-hukuku-ictihat-mcp) ve
+[turk-hukuku-mevzuat-mcp](https://github.com/aydincan/turk-hukuku-mevzuat-mcp) projelerinden
+alınmıştır (MIT). Ayrıntı: [NOTICE.md](NOTICE.md). Lisans: MIT.
+
+## Sorumluluk reddi
+
+Bu araç hukuki danışmanlık değildir. Çıktılar avukat tarafından kontrol edilmelidir: künyeleri
+resmî sitelerden teyit edin, kararların kesinleşme/bozma durumunu ve mevzuatın olay tarihindeki
+hâlini kontrol edin. Yazılım "olduğu gibi" sunulur. Ayrıntı: [SORUMLULUK-REDDI.md](SORUMLULUK-REDDI.md).
