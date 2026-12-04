@@ -1,8 +1,16 @@
 #!/bin/bash
 # acik-hukuk kurulumu (macOS / Linux). Terminale tek satır:
-#   curl -LsSf https://raw.githubusercontent.com/hamzakabakcili-ui/acik-hukuk/main/kurulum/mac.sh | bash
+#   Zip'ten: klasördeki 'Mac-Kur.command' dosyasına çift tıklayın (ya da: bash kurulum/mac.sh)
 set -euo pipefail
-KAYNAK="${ACIK_HUKUK_KAYNAK:-git+https://github.com/hamzakabakcili-ui/acik-hukuk}"
+# Kaynak: 1) ACIK_HUKUK_KAYNAK  2) betiğin bulunduğu açılmış zip klasörü  3) GitHub
+BURASI="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+if [ -n "${ACIK_HUKUK_KAYNAK:-}" ]; then
+  KAYNAK="$ACIK_HUKUK_KAYNAK"
+elif [ -n "$BURASI" ] && [ -f "$BURASI/../pyproject.toml" ]; then
+  KAYNAK="$(cd "$BURASI/.." && pwd)"
+else
+  KAYNAK="git+https://github.com/hamzakabakcili-ui/acik-hukuk"
+fi
 
 echo "== acik-hukuk kurulumu =="
 export PATH="$HOME/.local/bin:$PATH"
@@ -12,8 +20,8 @@ if ! command -v uv >/dev/null 2>&1; then
   export PATH="$HOME/.local/bin:$PATH"
 fi
 
-echo "-> acik-hukuk indiriliyor/güncelleniyor..."
-uv tool install --force --python 3.12 "$KAYNAK"
+echo "-> acik-hukuk kuruluyor/güncelleniyor ($KAYNAK)..."
+uv tool install --force --reinstall --python 3.12 "$KAYNAK"
 
 echo "-> Codex ayarlanıyor..."
 "$(uv tool dir --bin)/acik-hukuk" kur

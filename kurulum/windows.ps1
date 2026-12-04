@@ -1,8 +1,15 @@
-# acik-hukuk kurulumu (Windows). PowerShell'e tek satır:
-#   irm https://raw.githubusercontent.com/hamzakabakcili-ui/acik-hukuk/main/kurulum/windows.ps1 | iex
+﻿# acik-hukuk kurulumu (Windows). PowerShell'e tek satır:
+#   Zip'ten: klasördeki 'Windows-Kur.bat' dosyasına çift tıklayın
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$Kaynak = if ($env:ACIK_HUKUK_KAYNAK) { $env:ACIK_HUKUK_KAYNAK } else { "git+https://github.com/hamzakabakcili-ui/acik-hukuk" }
+# Kaynak: 1) ACIK_HUKUK_KAYNAK  2) betiğin bulunduğu açılmış zip klasörü  3) GitHub
+if ($env:ACIK_HUKUK_KAYNAK) {
+    $Kaynak = $env:ACIK_HUKUK_KAYNAK
+} elseif ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "..\pyproject.toml"))) {
+    $Kaynak = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+} else {
+    $Kaynak = "git+https://github.com/hamzakabakcili-ui/acik-hukuk"
+}
 
 Write-Host "== acik-hukuk kurulumu =="
 $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
@@ -12,8 +19,8 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
 }
 
-Write-Host "-> acik-hukuk indiriliyor/güncelleniyor..."
-uv tool install --force --python 3.12 $Kaynak
+Write-Host "-> acik-hukuk kuruluyor/güncelleniyor ($Kaynak)..."
+uv tool install --force --reinstall --python 3.12 $Kaynak
 if ($LASTEXITCODE -ne 0) { throw "acik-hukuk kurulamadı." }
 
 $Bin = (uv tool dir --bin).Trim()

@@ -19,28 +19,23 @@ künye her zaman araç çıktısından alınır. Her şey sizin bilgisayarınız
 ## Kurulum (bir kez, ~3 dakika)
 
 Önce **Codex masaüstü uygulaması** kurulu ve ChatGPT hesabınızla giriş yapılmış olmalı.
+Size gönderilen **`acik-hukuk-<sürüm>.zip`** dosyasını kullanın; internet bağlantısı gerekir.
 
 ### Windows
 
-1. Başlat menüsüne **PowerShell** yazın ve açın (yönetici olarak açmanıza gerek yok).
-2. Aşağıdaki satırı kopyalayın, PowerShell'e yapıştırın (sağ tık) ve **Enter**'a basın:
-
-   ```powershell
-   irm https://raw.githubusercontent.com/hamzakabakcili-ui/acik-hukuk/main/kurulum/windows.ps1 | iex
-   ```
-
-3. Sonunda `✓ Mevzuat` ve `✓ Yargıtay` satırlarını görmelisiniz.
+1. Zip dosyasına sağ tıklayın → **Tümünü ayıkla…** → **Ayıkla**. (Zip'in içinden doğrudan çalıştırmayın.)
+2. Açılan klasörde **`Windows-Kur.bat`** dosyasına çift tıklayın.
+   - "Windows bilgisayarınızı korudu" uyarısı çıkarsa: **Ek bilgi** → **Yine de çalıştır**.
+3. Siyah pencerede kurulum ilerler; sonunda `✓ Mevzuat` ve `✓ Yargıtay` satırlarını görmelisiniz. Bir tuşa basıp kapatın.
 4. **Codex uygulamasını tamamen kapatın** (sağ alttaki simge tepsisinden de çıkın) ve yeniden açın.
+
+Kurulumdan sonra zip ve klasör silinebilir.
 
 ### Mac
 
-1. **Terminal** uygulamasını açın (Spotlight: ⌘ + Boşluk → "Terminal").
-2. Aşağıdaki satırı yapıştırıp **Enter**'a basın:
-
-   ```bash
-   curl -LsSf https://raw.githubusercontent.com/hamzakabakcili-ui/acik-hukuk/main/kurulum/mac.sh | bash
-   ```
-
+1. Zip dosyasına çift tıklayın; klasör açılır.
+2. Klasördeki **`Mac-Kur.command`** dosyasına **sağ tıklayın → Aç → Aç**. (İlk seferde çift tık yerine sağ tık gerekir.)
+   - Hâlâ açılmazsa Terminal'i açın, `bash ` yazıp (sonunda boşluk) `kurulum/mac.sh` dosyasını pencereye sürükleyin, Enter'a basın.
 3. Codex uygulamasından **çıkın** (⌘ + Q) ve yeniden açın.
 
 ### Çalıştığını kontrol edin
@@ -63,7 +58,7 @@ bölümünde `acik-hukuk` görünmelidir.
 
 ## Güncelleme
 
-Kurulum satırını yeniden çalıştırmanız yeterli; en son sürüm kurulur ve ayarlar yenilenir.
+Yeni zip'i aynı şekilde açıp kurulum dosyasını tekrar çalıştırın; eski sürümün üzerine kurulur, ayarlar yenilenir.
 
 ## Kaldırma
 
@@ -80,11 +75,11 @@ uv tool uninstall acik-hukuk
 
 | Sorun | Çözüm |
 |---|---|
-| Codex araçları görmüyor | Uygulamayı tamamen kapatıp açın. Hâlâ yoksa kurulum satırını yeniden çalıştırın. |
+| Codex araçları görmüyor | Uygulamayı tamamen kapatıp açın. Hâlâ yoksa kurulum dosyasını yeniden çalıştırın. |
 | Codex açılışta takılıyor | `~/.codex/config.toml` bozulmuş olabilir. Aynı klasördeki `config.toml.yedek-…` dosyasını geri koyun. |
 | "Erişim durdu / captcha" hatası | Resmî site geçici olarak sınırlamıştır; birkaç dakika bekleyin. Sunucu kasıtlı olarak tekrar denemez. |
-| Windows'ta "running scripts is disabled" | Satırın başına şunu ekleyin: `Set-ExecutionPolicy -Scope Process Bypass;` |
-| Codex WSL modunda çalışıyor (Windows) | Kurulumu WSL terminalinde Mac/Linux satırıyla yapın. |
+| Pencere açılıp hemen kapanıyor (Windows) | Zip'i önce "Tümünü ayıkla" ile açtığınızdan emin olun. |
+| Codex WSL modunda çalışıyor (Windows) | Kurulumu WSL terminalinde `bash kurulum/mac.sh` ile yapın. |
 
 ## Bilinen sınırlar (Aralık 2026)
 
@@ -92,6 +87,15 @@ uv tool uninstall acik-hukuk
   engelliyor (HTTP 405). Araç tarayıcı taklidi yapmaz; bu mahkemeler için Codex sizi resmî siteye
   yönlendirir: karararama.danistay.gov.tr, emsal.uyap.gov.tr. Yargıtay ve AYM çalışıyor.
 - Mevzuat **güncel** metindir; olay tarihindeki eski hâli için mevzuat.gov.tr'deki değişiklik geçmişine bakın.
+
+## Zip paketini hazırlamak (bakımcı için)
+
+```bash
+./paketle.sh        # dist/acik-hukuk-<sürüm>.zip üretir
+```
+
+Repoya erişimi olan biri (gizli repo) zip yerine doğrudan da kurabilir:
+`uv tool install git+https://github.com/hamzakabakcili-ui/acik-hukuk && acik-hukuk kur`
 
 ## Teknik ayrıntılar
 
