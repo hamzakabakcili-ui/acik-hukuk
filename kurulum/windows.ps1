@@ -1,14 +1,15 @@
 ﻿# acik-hukuk kurulumu (Windows). PowerShell'e tek satır:
-#   Zip'ten: klasördeki 'Windows-Kur.bat' dosyasına çift tıklayın
+#   Tek satır:  irm https://raw.githubusercontent.com/hamzakabakcili-ui/acik-hukuk/main/kurulum/windows.ps1 | iex
+#   Zip'ten:    klasördeki 'Windows-Kur.bat' dosyasına çift tıklayın
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-# Kaynak: 1) ACIK_HUKUK_KAYNAK  2) betiğin bulunduğu açılmış zip klasörü  3) GitHub
+# Kaynak: 1) ACIK_HUKUK_KAYNAK  2) betiğin bulunduğu açılmış zip klasörü  3) GitHub (git gerekmez)
 if ($env:ACIK_HUKUK_KAYNAK) {
     $Kaynak = $env:ACIK_HUKUK_KAYNAK
 } elseif ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "..\pyproject.toml"))) {
     $Kaynak = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 } else {
-    $Kaynak = "git+https://github.com/hamzakabakcili-ui/acik-hukuk"
+    $Kaynak = "https://github.com/hamzakabakcili-ui/acik-hukuk/archive/refs/heads/main.zip"
 }
 
 Write-Host "== acik-hukuk kurulumu =="
