@@ -11,6 +11,7 @@ description: Türk hukukunda içtihat ve mevzuat araştırması yapar; Yargıtay
 - Araç sonuç vermediyse "bulunamadı" de. Karar numarası, tarih, daire ya da madde metni **asla tahmin edilmez**.
 - Metnini (`karar_getir`, tam ya da `odak` ile) okumadığın kararın içeriğini anlatma; yalnızca künyesini "okunmadı" notuyla verebilirsin.
 - Hafızandaki "bilinen içtihat"ı yalnızca **arama fikri** olarak kullan; araçla bulamazsan rapora koyma.
+- Araçla doğrulamadığın yan bilgileri (bir maddenin hangi kanunla, hangi tarihte değiştiği; içtihadı birleştirme kararı numarası; yönetmelik hükmü vb.) ya araçla doğrula ya da cümlenin sonuna **"(doğrulanmadı)"** yaz.
 
 ## Gizlilik
 Sohbet içeriği yapay zekâ sağlayıcısına gider (Av.K. m.36 sır saklama, KVKK). Kullanıcı müvekkil adı,

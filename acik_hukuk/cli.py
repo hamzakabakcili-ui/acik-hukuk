@@ -9,6 +9,7 @@ YARDIM = """acik-hukuk {v}
 
   acik-hukuk kur      Codex ayarını yazar ve skill'leri kopyalar
   acik-hukuk kaldir   Codex ayarını ve skill'leri kaldırır
+  acik-hukuk durum    Kurulumu denetler (ayar dosyası, komut yolu, skill'ler)
   acik-hukuk dene     Resmî kaynaklara erişimi sınar
   acik-hukuk sunucu   MCP sunucusunu başlatır (Codex bunu kendisi çağırır)
 """
@@ -46,6 +47,9 @@ def main() -> None:
     elif komut == "kaldir":
         from .kurulum import kaldir
         kaldir()
+    elif komut == "durum":
+        from .kurulum import durum
+        sys.exit(durum())
     elif komut == "dene":
         sys.exit(dene())
     elif komut in ("surum", "--version"):

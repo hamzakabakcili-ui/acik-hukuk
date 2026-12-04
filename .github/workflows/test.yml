@@ -1,0 +1,69 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  birim:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Birim testleri (ağsız)
+        run: uv run --python 3.12 --with pytest --with . pytest -q tests/test_kurulum.py tests/test_birim.py
+
+  kurulum-windows:
+    runs-on: windows-latest
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kurulum betiği (gerçek PowerShell 5.1, geçici ev dizini)
+        shell: powershell
+        run: |
+          $ev = Join-Path $env:RUNNER_TEMP "ev"
+          New-Item -ItemType Directory -Force -Path $ev | Out-Null
+          $env:USERPROFILE = $ev; $env:HOME = $ev
+          $env:ACIK_HUKUK_KAYNAK = (Get-Location).Path
+          powershell -NoProfile -ExecutionPolicy Bypass -File kurulum\windows.ps1
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Content "$ev\.codex\config.toml"
+          if (-not (Test-Path "$ev\.agents\skills\hukuki-arastirma\SKILL.md")) { throw "skill kopyalanmadi" }
+      - name: acik-hukuk durum (config geçerli, komut yolu ve skill'ler var)
+        shell: powershell
+        run: |
+          $ev = Join-Path $env:RUNNER_TEMP "ev"
+          $env:USERPROFILE = $ev; $env:HOME = $ev
+          $exe = (Get-ChildItem -Recurse -Filter acik-hukuk.exe $ev, "$env:APPDATA\uv" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          if (-not $exe) { $exe = (Get-Command acik-hukuk.exe).Source }
+          Write-Host "exe: $exe"
+          & $exe durum
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: MCP sunucusu stdio ile yanıt veriyor
+        shell: powershell
+        run: |
+          $ev = Join-Path $env:RUNNER_TEMP "ev"
+          $exe = (Get-ChildItem -Recurse -Filter acik-hukuk.exe $ev, "$env:APPDATA\uv" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          if (-not $exe) { $exe = (Get-Command acik-hukuk.exe).Source }
+          Write-Host "exe: $exe"
+          $istek = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
+          $cikti = $istek | & $exe sunucu 2>$null | Select-Object -First 1
+          Write-Host $cikti
+          if ($cikti -notmatch '"acik-hukuk"') { throw "MCP yanit vermedi" }
+
+  kurulum-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kurulum betiği (geçici ev dizini)
+        run: |
+          export HOME="$RUNNER_TEMP/ev"; mkdir -p "$HOME"
+          ACIK_HUKUK_KAYNAK="$GITHUB_WORKSPACE" bash kurulum/mac.sh
+          cat "$HOME/.codex/config.toml"
+          "$HOME/.local/bin/acik-hukuk" durum

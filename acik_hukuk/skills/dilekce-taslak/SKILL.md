@@ -6,11 +6,14 @@ description: Türk usul hukukuna uygun dilekçe taslağı (dava, cevap, istinaf,
 # Dilekçe taslağı
 
 ## Kesin kurallar
-1. **Doğrulanmamış atıf yok.** Dilekçeye girecek her karar `ictihat_ara` + `karar_getir` ile bulunmuş ve tam metni okunmuş olmalı; her madde `madde_getir` ile çekilmiş olmalı. Gerekirse önce `hukuki-arastirma` skill'ini uygula.
+1. **Doğrulanmamış atıf yok.** Dilekçeye girecek her karar `ictihat_ara` + `karar_getir` ile bulunmuş ve okunmuş olmalı (alıntı yapılacak kararlar için `odak` değil **tam metin**); her madde `madde_getir` ile çekilmiş olmalı. Araştırma yoksa önce `hukuki-arastirma` skill'inin akışını uygula (görevli daireyi bul, `siralama="yeni"` ile güncel karar ekle).
+   - Alıntılar karar metninden **kelimesi kelimesine** kopyalanır; kısaltırken "(…)" kullan, anlamı değiştirme.
+   - Lehe kararların yanında aleyhe güncel karar varsa dilekçeye koymasan da kullanıcıya sohbette bildir.
 2. Künye araç çıktısındaki `atif` dizesiyle **aynen** yazılır.
 3. Olay bilgisi eksikse **uydurma**; `[…]` yer tutucu bırak ve sonda "Eksik bilgiler" listesi ver.
 4. **Gizlilik:** kişisel verileri maskeli tut (`[DAVACI]`, `[TCKN]`, `[ADRES]`). Kullanıcı gerçek bilgileri dilekçeye kendisi, yerelde ekler.
-5. Taslak avukat kontrolü içindir; sonuna "Taslaktır, avukat tarafından kontrol edilmelidir" notu koyma — bunu sohbette söyle, dilekçe metnine yazma.
+5. Taslak avukat kontrolü içindir. Bunu sohbette söyle; dilekçe metnine "taslaktır" notu yazma.
+6. Araçla doğrulanmamış yan bilgi (kanun değişikliği tarihi, İBK numarası vb.) dilekçeye girmez.
 
 ## Önce sor (eksikse, tek mesajda)
 - Dilekçe türü ve mahkeme (ör. "İstanbul Anadolu … Asliye Hukuk Mahkemesi")

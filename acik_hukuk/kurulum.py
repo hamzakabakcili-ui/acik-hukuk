@@ -155,3 +155,30 @@ def kaldir() -> None:
     for s in skilleri_sil():
         print(f"✓ Skill silindi: {s}")
     print("Programın kendisini silmek için: uv tool uninstall acik-hukuk")
+
+
+def durum() -> int:
+    """Kurulumu denetler: config.toml geçerli mi, komut yolu var mı, skill'ler yerinde mi."""
+    hata = 0
+    yol = codex_dizini() / "config.toml"
+    if not yol.exists():
+        print(f"✗ {yol} yok — 'acik-hukuk kur' çalıştırın.")
+        return 1
+    try:
+        veri = tomllib.loads(yol.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as e:
+        print(f"✗ {yol} geçersiz TOML ({e}). Codex açılmayabilir; yedekten geri yükleyin.")
+        return 1
+    s = (veri.get("mcp_servers") or {}).get(AD)
+    if not s:
+        print(f"✗ {yol} içinde [mcp_servers.{AD}] yok — 'acik-hukuk kur' çalıştırın.")
+        return 1
+    komut = Path(s.get("command", ""))
+    print(f"{'✓' if komut.exists() else '✗'} MCP komutu: {komut}")
+    hata |= not komut.exists()
+    for kok in skill_hedefleri():
+        for ad in skill_adlari():
+            var = (kok / ad / "SKILL.md").is_file()
+            print(f"{'✓' if var else '✗'} Skill: {kok / ad}")
+            hata |= (not var and kok == skill_hedefleri()[0])
+    return int(hata)
