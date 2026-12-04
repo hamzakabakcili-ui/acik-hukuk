@@ -36,8 +36,19 @@ def dene() -> int:
     return hata
 
 
+def _cikti_utf8() -> None:
+    """Windows'ta çıktı yönlendirilince (cp1252/cp1254) '✓' gibi karakterler çökme yaratır."""
+    for akis in (sys.stdout, sys.stderr):
+        try:
+            akis.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main() -> None:
     komut = sys.argv[1] if len(sys.argv) > 1 else ""
+    if komut != "sunucu":  # MCP stdio akışına dokunma
+        _cikti_utf8()
     if komut == "sunucu":
         from .server import calistir
         calistir()
