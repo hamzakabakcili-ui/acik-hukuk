@@ -30,8 +30,11 @@ mcp = FastMCP(
         "Türk hukuku araçları (Yargıtay, Danıştay, BAM, ilk derece, AYM, Uyuşmazlık + mevzuat). "
         "Karar veya kanun maddesine atıf yapmadan önce mutlaka ictihat_ara / madde_getir ile "
         "resmî kaynaktan doğrula; künyeyi (daire, E., K., T.) araç çıktısından aynen al, asla "
-        "hafızadan yazma. Okumadığın kararın içeriğini anlatma. Token için karar_getir'de "
-        "odak=... kullan; tam metin parça parça gelir."
+        "hafızadan yazma. Okumadığın kararın içeriğini anlatma. Önerilen akış (hukuki-arastirma "
+        "skill'i varsa onu izle): madde_getir ile mevzuat → ictihat_ara ile geniş arama (çok "
+        "sözcüklü terimi tırnakla: \"işe iade\") → sonuçlarda sık geçen daireyle daire=... ve "
+        "siralama=\"yeni\" ile güncel arama → karar_getir(odak=...) ile ilgili paragrafları oku → "
+        "künyeli, kaynak linkli not. Doğrulanmamış yan bilgiyi (doğrulanmadı) diye işaretle."
     ),
 )
 

@@ -79,6 +79,9 @@ bölümünde `acik-hukuk` görünmelidir.
 - "Bu olaya göre bir itirazın iptali dava dilekçesi taslağı hazırla: …" (bilgileri maskeleyin)
 - "Danıştay'ın imar para cezalarında savunma alınmaması hakkındaki kararlarını bul."
 - "TMK m.166'yı ve evlilik birliğinin temelinden sarsılması hakkında 3 güncel karar getir."
+- "Yargıtay 9. HD'nin 2025'ten bu yana fazla mesai ispatı hakkındaki kararlarını en yeniden başlayarak listele."
+- "İş Sağlığı ve Güvenliği Risk Değerlendirmesi Yönetmeliği'nin 4. maddesini getir."
+- "İstanbul BAM 16. HD'nin kira tespitinde hakkaniyet indirimi kararlarına bak."
 
 ## Güncelleme
 
