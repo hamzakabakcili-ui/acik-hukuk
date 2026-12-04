@@ -15,23 +15,23 @@ YARDIM = """acik-hukuk {v}
 
 
 def dene() -> int:
-    from turk_hukuku_ictihat import yargitay
     from turk_hukuku_mevzuat import mevzuat
 
+    from . import bedesten
+
     hata = 0
-    try:
-        m = mevzuat.madde("TBK", 344)
-        print("✓ Mevzuat:", (m.get("metin") or "")[:80].replace("\n", " "), "…")
-    except Exception as e:  # noqa: BLE001
-        hata = 1
-        print("✗ Mevzuat erişilemedi:", e)
-    try:
-        s = yargitay.ara("kira tespit hakkaniyet", adet=2)
-        ilk = (s.get("sonuclar") or [{}])[0]
-        print("✓ Yargıtay:", ilk.get("atif", "sonuç yok"))
-    except Exception as e:  # noqa: BLE001
-        hata = 1
-        print("✗ Yargıtay erişilemedi:", e)
+    denemeler = [
+        ("Mevzuat", lambda: (mevzuat.madde("TBK", 344).get("metin") or "")[:70].replace("\n", " ") + " …"),
+        ("Yargıtay", lambda: bedesten.ara("kira tespit hakkaniyet", "yargitay", adet=1)["sonuclar"][0]["atif"]),
+        ("Danıştay", lambda: bedesten.ara("imar para cezası", "danistay", adet=1)["sonuclar"][0]["atif"]),
+        ("Bölge Adliye", lambda: bedesten.ara("kira tespit", "bam", adet=1)["sonuclar"][0]["atif"]),
+    ]
+    for ad, f in denemeler:
+        try:
+            print(f"✓ {ad}: {f()}")
+        except Exception as e:  # noqa: BLE001
+            hata = 1
+            print(f"✗ {ad} erişilemedi: {e}")
     return hata
 
 

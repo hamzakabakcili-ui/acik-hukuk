@@ -6,18 +6,18 @@ sunucuda birleştirir ve uzun metinleri parça parça döndürerek token harcama
 """
 from __future__ import annotations
 
+import re
 from functools import partial
 
 import anyio
 from mcp.server.fastmcp import FastMCP
 
+from turk_hukuku_ictihat import anayasa
 from turk_hukuku_ictihat import ortak as ictihat_ortak
-from turk_hukuku_ictihat import yargitay
 from turk_hukuku_ictihat.ortak import karar_onbellegi
-from turk_hukuku_ictihat.server import _coz
 from turk_hukuku_mevzuat import mevzuat, registry
 
-from . import REPO_URL, __version__
+from . import REPO_URL, __version__, bedesten
 
 # Kaynak sitelere kendimizi dürüstçe tanıtalım (çatal olduğumuz için kendi adımızla).
 ictihat_ortak.USER_AGENT = f"acik-hukuk/{__version__} (+{REPO_URL})"
@@ -27,10 +27,11 @@ PARCA_BOYU = 12_000  # karakter; ~3-4 bin token
 mcp = FastMCP(
     "acik-hukuk",
     instructions=(
-        "Türk hukuku araçları. Karar veya kanun maddesine atıf yapmadan önce mutlaka "
-        "ictihat_ara / madde_getir ile resmî kaynaktan doğrula; künyeyi (daire, E., K., T.) "
-        "araç çıktısından aynen al, asla hafızadan yazma. Tam metni okumadığın kararı "
-        "dilekçede kullanma. Uzun metinler parça parça gelir: gerekirse parca=2,3... iste."
+        "Türk hukuku araçları (Yargıtay, Danıştay, BAM, ilk derece, AYM, Uyuşmazlık + mevzuat). "
+        "Karar veya kanun maddesine atıf yapmadan önce mutlaka ictihat_ara / madde_getir ile "
+        "resmî kaynaktan doğrula; künyeyi (daire, E., K., T.) araç çıktısından aynen al, asla "
+        "hafızadan yazma. Okumadığın kararın içeriğini anlatma. Token için karar_getir'de "
+        "odak=... kullan; tam metin parça parça gelir."
     ),
 )
 
@@ -54,44 +55,139 @@ def _parcala(sonuc: dict, parca: int) -> dict:
 
 # --- İçtihat -----------------------------------------------------------------
 
+_TAKMA = {
+    "yargitay": "yargitay", "yargitay karari": "yargitay",
+    "danistay": "danistay", "idari": "danistay", "idare": "danistay",
+    "bam": "bam", "emsal": "bam", "istinaf": "bam", "bolge adliye": "bam", "uyap": "bam",
+    "ilk derece": "ilk_derece", "ilk_derece": "ilk_derece", "yerel": "ilk_derece",
+    "kyb": "kyb", "kanun yararina bozma": "kyb",
+    "uyusmazlik": "uyusmazlik", "uyusmazlik mahkemesi": "uyusmazlik",
+    "anayasa": "anayasa", "aym": "anayasa", "bireysel basvuru": "anayasa", "bireysel": "anayasa",
+    "norm": "norm", "norm denetimi": "norm", "iptal": "norm",
+    "adli": "adli",
+}
+_GECERLI = "yargitay, danistay, bam, ilk_derece, kyb, uyusmazlik, anayasa, norm, adli"
+
+
+def _mahkeme(mahkeme: str | None) -> str:
+    m = bedesten.sade(mahkeme or "yargitay").strip().replace("-", " ")
+    if m not in _TAKMA:
+        raise ValueError(f"mahkeme şunlardan biri olmalı: {_GECERLI}")
+    return _TAKMA[m]
+
+
 @mcp.tool()
-async def ictihat_ara(ifade: str, mahkeme: str = "adli", adet: int = 10, sayfa: int = 1) -> dict:
-    """Türk yargı kararı arar; her sonuç için künye + hazır `atif` + `id` + `kaynak` linki döndürür.
+async def ictihat_ara(
+    ifade: str,
+    mahkeme: str = "yargitay",
+    daire: str | None = None,
+    tarih_baslangic: str | None = None,
+    tarih_bitis: str | None = None,
+    siralama: str = "ilgili",
+    adet: int = 10,
+    sayfa: int = 1,
+) -> dict:
+    """Türk yargı kararı arar; her sonuç için künye + hazır `atif` + `id` + resmî `kaynak` linki döner.
 
-    Bir karara atıf yapmadan ÖNCE bunu çağır; künyeyi aynen kullan, uydurma.
-    Tam metin için sonucun `id`'sini aynı `mahkeme` değeriyle `karar_getir`'e ver.
+    Bir karara atıf yapmadan ÖNCE bunu çağır; künyeyi aynen kullan, uydurma. Tam metin ya da
+    ilgili paragraflar için `id`'yi aynı `mahkeme` ile `karar_getir`'e ver.
 
-    mahkeme: "adli" (varsayılan: Yargıtay + BAM/ilk derece), "yargitay", "emsal"
-             (BAM/ilk derece, UYAP Emsal), "idari" (Danıştay), "anayasa" (AYM bireysel
-             başvuru), "norm" (AYM norm denetimi).
-    ifade: sözcüklerin hepsi geçmeli; tam ifade için çift tırnak ("kira tespit"),
-           hariç tutmak için eksi (-ceza), alternatif için "veya".
-    adet: 1-50 (az tut: 5-10 yeterli). sayfa: 1'den başlar.
+    mahkeme: "yargitay" (varsayılan), "danistay", "bam" (Bölge Adliye, istinaf hukuk),
+        "ilk_derece" (asliye/sulh vb. hukuk), "kyb" (kanun yararına bozma),
+        "uyusmazlik" (Uyuşmazlık Mahkemesi), "anayasa" (AYM bireysel başvuru),
+        "norm" (AYM iptal/itiraz), "adli" (Yargıtay + BAM birlikte).
+    ifade: sözcüklerin HEPSİ geçmeli. Tam ifade için çift tırnak ("kira tespit"),
+        hariç tutmak için eksi (-ceza), alternatif için "veya". 2-4 anahtar kavram en iyisidir;
+        uzun cümle yazma. Sonuç çok azsa sözcük çıkar, çok fazlaysa tırnak/daire/tarih ekle.
+    daire: ör. "3. Hukuk Dairesi" / "3 HD", "12 CD", "HGK", "CGK"; Danıştay "6. Daire",
+        "İDDK", "VDDK"; BAM "İstanbul BAM 16. HD". (anayasa/norm'da kullanılmaz)
+    tarih_baslangic / tarih_bitis: karar tarihi aralığı, ör. "2023" ya da "2024-06-30".
+    siralama: "ilgili" (varsayılan, servis sırası) ya da "yeni" (en yeni karar önce). Güncel
+        içtihat için siralama="yeni" ve/veya tarih_baslangic kullan.
+    adet: 1-50 (5-10 yeterli). sayfa: 1'den başlar.
     """
-    m, istemci = _coz(mahkeme)
-    sonuc = await anyio.to_thread.run_sync(partial(istemci.ara, ifade, adet=adet, sayfa=sayfa))
+    m = _mahkeme(mahkeme)
+    filtre = dict(daire=daire, tarih_baslangic=tarih_baslangic, tarih_bitis=tarih_bitis, siralama=siralama)
+    if m in ("anayasa", "norm"):
+        istemci = anayasa if m == "anayasa" else anayasa.norm
+        sonuc = await anyio.to_thread.run_sync(partial(istemci.ara, ifade, adet=adet, sayfa=sayfa))
+        if daire or tarih_baslangic or tarih_bitis or bedesten.sade(siralama) != "ilgili":
+            sonuc["uyari"] = "AYM aramasında daire/tarih/sıralama filtresi desteklenmez; yok sayıldı."
+    elif m == "adli":
+        yarim = max(1, int(adet) // 2)
+        y = await anyio.to_thread.run_sync(partial(bedesten.ara, ifade, "yargitay", adet=adet - yarim if adet > 1 else 1, sayfa=sayfa, **filtre))
+        filtre_bam = {**filtre, "daire": None}  # Yargıtay dairesi BAM'da anlamsız
+        b = await anyio.to_thread.run_sync(partial(bedesten.ara, ifade, "bam", adet=yarim, sayfa=sayfa, **filtre_bam))
+        sonuc = {"ifade": ifade, "sayfa": sayfa,
+                 "toplam": {"yargitay": y["toplam"], "bam": b["toplam"]},
+                 "sonuclar": y["sonuclar"] + b["sonuclar"]}
+    else:
+        sonuc = await anyio.to_thread.run_sync(partial(bedesten.ara, ifade, m, adet=adet, sayfa=sayfa, **filtre))
     sonuc["mahkeme_turu"] = m
     return sonuc
 
 
-@mcp.tool()
-async def karar_getir(karar_id: str, mahkeme: str = "adli", parca: int = 1) -> dict:
-    """Kararın resmî TAM metnini getirir (id + mahkeme, ictihat_ara sonucundan).
+def _odakla(sonuc: dict, odak: str) -> dict:
+    """Metinden yalnızca `odak` sözcüklerini içeren paragrafları (ve komşularını) döndürür."""
+    metin = sonuc.get("metin") or ""
+    terimler = [bedesten.sade(t) for t in re.findall(r'"([^"]+)"|(\S+)', odak) for t in t if t]
+    terimler = [t for t in terimler if len(t) >= 3]
+    paragraflar = [p for p in re.split(r"\n\s*\n|\n", metin) if p.strip()]
+    if not terimler or not paragraflar:
+        return sonuc
+    sade_p = [bedesten.sade(p) for p in paragraflar]
+    isabet = [i for i, p in enumerate(sade_p) if any(t in p for t in terimler)]
+    cikti = dict(sonuc)
+    if not isabet:
+        cikti = _parcala(sonuc, 1)
+        cikti["odak_uyari"] = f"Metinde '{odak}' geçmiyor; kararın ilk parçası döndürüldü."
+        return cikti
+    secili = sorted({j for i in isabet for j in (i - 1, i, i + 1) if 0 <= j < len(paragraflar)} | {0, 1, 2})
+    parcalar, onceki = [], -1
+    for j in secili:
+        if onceki >= 0 and j != onceki + 1:
+            parcalar.append("[…]")
+        parcalar.append(paragraflar[j].strip())
+        onceki = j
+    if secili[-1] < len(paragraflar) - 1:
+        parcalar.append("[…]")
+    son_paragraflar = paragraflar[-3:]  # hüküm fıkrası genelde sondadır
+    govde = "\n".join(parcalar)
+    if len(govde) > PARCA_BOYU:
+        govde = govde[:PARCA_BOYU] + "\n[… kısaltıldı; daha dar odak ya da parca ile tam metin iste]"
+    cikti["metin"] = govde
+    cikti["hukum_bolumu"] = "\n".join(p.strip() for p in son_paragraflar)[-2000:]
+    cikti["odak"] = odak
+    cikti["eslesen_paragraf"] = len(isabet)
+    cikti["not"] = "Yalnızca ilgili paragraflar; tam metin için odak vermeden karar_getir çağır."
+    return cikti
 
-    Uzun kararlar ~12.000 karakterlik parçalar hâlinde gelir; `toplam_parca` > 1 ise ve
-    gerekiyorsa parca=2, 3... ile devamını iste. Künyeyi ve alıntıları aynen aktar.
-    `mahkeme`, aramada kullanılan değerle aynı olmalı.
+
+@mcp.tool()
+async def karar_getir(karar_id: str, mahkeme: str = "yargitay", parca: int = 1, odak: str | None = None) -> dict:
+    """Kararın resmî metnini getirir (id + mahkeme, ictihat_ara sonucundan).
+
+    TOKEN TASARRUFU: Kararın tamamı gerekmiyorsa `odak` ver (ör. odak="hakkaniyet indirimi");
+    yalnızca bu sözcüklerin geçtiği paragraflar + künye + hüküm bölümü döner.
+    Tam metin ~12.000 karakterlik parçalarla gelir; `toplam_parca` > 1 ise gerekirse parca=2...
+    Künyeyi ve alıntıları aynen aktar. `mahkeme` aramadakiyle aynı olmalı (adli/yargitay/danistay/
+    bam/ilk_derece/kyb/uyusmazlik hepsi aynı kaynaktır; anayasa ve norm ayrıdır).
     """
-    if str(karar_id).strip().lower().startswith("yargitay:"):
-        m, istemci = "yargitay", yargitay
-    else:
-        m, istemci = _coz(mahkeme)
-    anahtar = (m, str(karar_id).strip())
+    m = _mahkeme(mahkeme)
+    if m in ("anayasa", "norm") and str(karar_id).strip().isdigit():
+        m = "yargitay"  # Bedesten id'si yanlış mahkemeyle verilmiş
+    kaynak_turu = m if m in ("anayasa", "norm") else "bedesten"
+    anahtar = (kaynak_turu, str(karar_id).strip())
     sonuc = karar_onbellegi.al(anahtar)
     if sonuc is None:
-        sonuc = await anyio.to_thread.run_sync(partial(istemci.karar, karar_id))
+        if kaynak_turu == "anayasa":
+            sonuc = await anyio.to_thread.run_sync(partial(anayasa.karar, karar_id))
+        elif kaynak_turu == "norm":
+            sonuc = await anyio.to_thread.run_sync(partial(anayasa.norm.karar, karar_id))
+        else:
+            sonuc = await anyio.to_thread.run_sync(partial(bedesten.karar, karar_id))
         karar_onbellegi.koy(anahtar, sonuc)
-    sonuc = _parcala(sonuc, parca)
+    sonuc = _odakla(sonuc, odak) if odak and odak.strip() else _parcala(sonuc, parca)
     sonuc["mahkeme_turu"] = m
     return sonuc
 

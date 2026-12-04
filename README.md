@@ -2,7 +2,9 @@
 
 Codex'e (ve Claude'a) **Türk içtihatı ve mevzuatı** araması kazandıran ücretsiz, açık kaynak paket.
 
-- **İçtihat:** Yargıtay, Anayasa Mahkemesi (bireysel başvuru + norm denetimi); Bölge Adliye / ilk derece (UYAP Emsal) ve Danıştay — *bkz. Bilinen sınırlar*
+- **İçtihat:** Yargıtay, Danıştay, Bölge Adliye (istinaf), ilk derece hukuk mahkemeleri, kanun yararına
+  bozma, Uyuşmazlık Mahkemesi, Anayasa Mahkemesi (bireysel başvuru + norm denetimi)
+- **Filtreler:** daire ("3 HD", "HGK", "İDDK", "İstanbul BAM 16. HD"), karar tarihi aralığı, en yeni önce sıralama
 - **Mevzuat:** mevzuat.gov.tr'deki güncel kanun metinleri, madde madde
 - **Skill'ler:** `hukuki-arastirma` (künyesi doğrulanmış araştırma notu), `dilekce-taslak`
 
@@ -105,9 +107,12 @@ uv tool uninstall acik-hukuk
 
 ## Bilinen sınırlar (Aralık 2026)
 
-- **Danıştay ve UYAP Emsal (BAM / ilk derece):** Bu iki site otomatik istekleri bot korumasıyla
-  engelliyor (HTTP 405). Araç tarayıcı taklidi yapmaz; bu mahkemeler için Codex sizi resmî siteye
-  yönlendirir: karararama.danistay.gov.tr, emsal.uyap.gov.tr. Yargıtay ve AYM çalışıyor.
+- Yargıtay, Danıştay, BAM ve ilk derece kararları Adalet Bakanlığı'nın **Bedesten** servisinden
+  (mevzuat.adalet.gov.tr) gelir. Servis kısa sürede çok istek gelince birkaç saniye bekletir;
+  araç bunu kendisi yönetir (20 saniyede en çok 5 istek; sınır aşılırsa sunucunun söylediği
+  süre kadar bekleyip bir kez yeniden dener). Yoğun araştırmada yanıtlar bu yüzden yavaşlayabilir.
+- karararama.danistay.gov.tr ve emsal.uyap.gov.tr otomatik istekleri engellediği için kullanılmaz;
+  aynı kararlar Bedesten'de bulunur. Ceza ve idare istinaf / ilk derece kararları Bedesten'de yoktur.
 - Mevzuat **güncel** metindir; olay tarihindeki eski hâli için mevzuat.gov.tr'deki değişiklik geçmişine bakın.
 
 ## Zip paketini hazırlamak (bakımcı için)
@@ -124,8 +129,10 @@ Geliştirici kurulumu: `uv tool install git+https://github.com/hamzakabakcili-ui
   bloğunu (önce yedek alarak) yazar ve skill'leri `~/.agents/skills/` altına kopyalar.
   `~/.claude` klasörü varsa skill'ler `~/.claude/skills/` altına da kopyalanır.
 - Komutlar: `acik-hukuk kur | kaldir | dene | sunucu`.
-- Araçlar: `ictihat_ara`, `karar_getir`, `madde_getir`, `mevzuat_ara`, `kanun_metni_getir`,
+- Araçlar: `ictihat_ara` (mahkeme, daire, tarih, sıralama filtreli), `karar_getir` (tam metin ya da
+  `odak` ile yalnız ilgili paragraflar), `madde_getir`, `mevzuat_ara`, `kanun_metni_getir`,
   `bilinen_kanunlar`. Uzun metinler ~12.000 karakterlik parçalar hâlinde döner (token tasarrufu).
+- Testler: `pytest tests/` (ağsız) ve `python tests/canli_mcp.py` (gerçek sitelerle uçtan uca, ~1 dk).
 - Kaynak sitelere saniyede en çok bir istek gönderilir; sunucu kendini User-Agent ile tanıtır.
 
 ## Teşekkür ve lisans
