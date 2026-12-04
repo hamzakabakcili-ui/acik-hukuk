@@ -113,3 +113,26 @@ def test_hiz_siniri_pencere(monkeypatch):
         bedesten._sira_bekle()
     assert time.monotonic() - t >= 0.5  # 4. istek pencerenin dolmasını bekledi
     bedesten._zamanlar.clear()
+
+
+def test_tek_ifadeye_indir():
+    assert bedesten._tek_ifadeye_indir('"imar para cezası" "savunma hakkı"') == '"imar para cezası" savunma hakkı'
+    assert bedesten._tek_ifadeye_indir('"kira tespit" hakkaniyet') is None
+
+
+GURULTULU = "\n".join(["KÜNYE", "MAHKEME", "SAYI", "TARAFLARIN İDDİA VE SAVUNMALARININ ÖZETİ"]
+                      + [f"dolgu {i}" for i in range(30)]
+                      + ["İşçinin performans düşüklüğü nedeniyle savunması alınmadan ve objektif kriter bildirilmeden fesih geçersizdir."]
+                      + [f"dolgu2 {i}" for i in range(30)] + ["HÜKÜM"])
+
+
+def test_odak_puanlama_genel_sozcugu_eler():
+    o = server._odakla({"metin": GURULTULU}, "performans savunma kriter")
+    assert "objektif kriter" in o["metin"]
+    assert "SAVUNMALARININ ÖZETİ" not in o["metin"].split("[…]")[-2]  # başlık yalnız künye bölümünde
+    assert o["terim_kapsami"] == "3/3" and o["eslesen_paragraf"] == 1
+
+
+def test_odak_kismi_kapsam_uyarir():
+    o = server._odakla({"metin": GURULTULU.replace("objektif kriter", "objektif ölçüt")}, "performans kriter zamanaşımı")
+    assert "odak_uyari" in o

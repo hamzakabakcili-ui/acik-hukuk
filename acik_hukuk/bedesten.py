@@ -213,8 +213,33 @@ def ara(ifade: str, tur: str, adet: int = 10, sayfa: int = 1, daire: str | None 
     if onceki is not None:
         return dict(onceki)
     sonuc = _ara(ifade, tur, adet, sayfa, daire, tarih_baslangic, tarih_bitis, siralama)
+    if not sonuc["toplam"]:
+        genis = _tek_ifadeye_indir(ifade)
+        if genis:
+            # Servis (özellikle Danıştay) birden çok tırnaklı ifadede bazen 0 döndürüyor
+            # (Aralık 2026'da gözlendi); en uzun ifadeyi tırnakta bırakıp bir kez deniyoruz.
+            ikinci = _ara(genis, tur, adet, sayfa, daire, tarih_baslangic, tarih_bitis, siralama)
+            if ikinci["toplam"]:
+                ikinci["ifade"] = ifade
+                ikinci["sorgu_genisletildi"] = (f"'{ifade}' 0 sonuç verdi; '{genis}' ile arandı "
+                                               "(yalnız en uzun ifade tırnakta).")
+                sonuc = ikinci
+    if not sonuc["toplam"] and "ipucu" not in sonuc:
+        sonuc["ipucu"] = ("Sonuç yok. Daha az sözcük deneyin, tırnakları kaldırın ya da eş anlamlı "
+                          "terim kullanın (ör. 'savunma alınmadan' yerine savunma).")
     _arama_onbellegi.koy(anahtar, sonuc)
     return sonuc
+
+
+def _tek_ifadeye_indir(ifade: str) -> str | None:
+    """Birden çok tırnaklı ifade varsa yalnız en uzununu tırnakta bırakır."""
+    ifadeler = re.findall(r'"([^"]+)"', ifade or "")
+    if len(ifadeler) < 2:
+        return None
+    en_uzun = max(ifadeler, key=len)
+    kalan = re.sub(r'"([^"]+)"', lambda m: m.group(0) if m.group(1) == en_uzun else m.group(1), ifade, count=0)
+    # en uzun ifade birden çok kez geçiyorsa yalnız ilkini tırnakta tut
+    return kalan
 
 
 def _ara(ifade: str, tur: str, adet: int, sayfa: int, daire: str | None,

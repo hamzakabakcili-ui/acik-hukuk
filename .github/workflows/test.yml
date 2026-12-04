@@ -45,17 +45,14 @@ jobs:
           Write-Host "exe: $exe"
           & $exe durum
           if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: MCP sunucusu stdio ile yanıt veriyor
+      - uses: astral-sh/setup-uv@v6
+      - name: MCP el sıkışması (gerçek istemci, kurulu exe)
         shell: powershell
         run: |
           $ev = Join-Path $env:RUNNER_TEMP "ev"
-          $exe = (Get-ChildItem -Recurse -Filter acik-hukuk.exe $ev, "$env:APPDATA\uv" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
-          if (-not $exe) { $exe = (Get-Command acik-hukuk.exe).Source }
-          Write-Host "exe: $exe"
-          $istek = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
-          $cikti = $istek | & $exe sunucu 2>$null | Select-Object -First 1
-          Write-Host $cikti
-          if ($cikti -notmatch '"acik-hukuk"') { throw "MCP yanit vermedi" }
+          $exe = (Get-ChildItem -Recurse -Filter acik-hukuk.exe $ev -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          uv run --no-project --python 3.12 --with "mcp>=1.2,<2" python tests/mcp_el_sikisma.py $exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
   kurulum-mac:
     runs-on: macos-latest
@@ -67,3 +64,6 @@ jobs:
           ACIK_HUKUK_KAYNAK="$GITHUB_WORKSPACE" bash kurulum/mac.sh
           cat "$HOME/.codex/config.toml"
           "$HOME/.local/bin/acik-hukuk" durum
+      - uses: astral-sh/setup-uv@v6
+      - name: MCP el sıkışması
+        run: uv run --no-project --python 3.12 --with "mcp>=1.2,<2" python tests/mcp_el_sikisma.py "$RUNNER_TEMP/ev/.local/bin/acik-hukuk"

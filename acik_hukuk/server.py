@@ -96,9 +96,11 @@ async def ictihat_ara(
         "ilk_derece" (asliye/sulh vb. hukuk), "kyb" (kanun yararına bozma),
         "uyusmazlik" (Uyuşmazlık Mahkemesi), "anayasa" (AYM bireysel başvuru),
         "norm" (AYM iptal/itiraz), "adli" (Yargıtay + BAM birlikte).
-    ifade: sözcüklerin HEPSİ geçmeli. Tam ifade için çift tırnak ("kira tespit"),
-        hariç tutmak için eksi (-ceza), alternatif için "veya". 2-4 anahtar kavram en iyisidir;
-        uzun cümle yazma. Sonuç çok azsa sözcük çıkar, çok fazlaysa tırnak/daire/tarih ekle.
+    ifade: sözcüklerin HEPSİ geçmeli. Çok sözcüklü hukuki terimi MUTLAKA tırnakla yaz
+        ("işe iade", "kira tespit"; tırnaksız 'işe iade' alakasız kararlar getirir), hariç tutmak
+        için eksi (-ceza), alternatif için "veya". 1 tırnaklı terim + 1-2 sözcük en iyisidir;
+        çok sayıda tırnaklı ifade sonucu sıfırlar. Sonuç çok azsa sözcük çıkar, çok fazlaysa
+        daire/tarih ekle.
     daire: ör. "3. Hukuk Dairesi" / "3 HD", "12 CD", "HGK", "CGK"; Danıştay "6. Daire",
         "İDDK", "VDDK"; BAM "İstanbul BAM 16. HD". (anayasa/norm'da kullanılmaz)
     tarih_baslangic / tarih_bitis: karar tarihi aralığı, ör. "2023" ya da "2024-06-30".
@@ -127,21 +129,37 @@ async def ictihat_ara(
     return sonuc
 
 
+AZAMI_ODAK_PARAGRAF = 8
+
+
 def _odakla(sonuc: dict, odak: str) -> dict:
-    """Metinden yalnızca `odak` sözcüklerini içeren paragrafları (ve komşularını) döndürür."""
+    """Metinden `odak` terimlerini en çok kapsayan paragrafları (ve komşularını) döndürür.
+
+    Paragraflar eşleşen FARKLI terim sayısına göre puanlanır; en yüksek puanlı en çok
+    AZAMI_ODAK_PARAGRAF paragraf seçilir. Böylece her kararın başlığında geçen genel sözcükler
+    ("savunma" → "İDDİA VE SAVUNMALARININ ÖZETİ") tek başına paragraf seçtirmez.
+    """
     metin = sonuc.get("metin") or ""
-    terimler = [bedesten.sade(t) for t in re.findall(r'"([^"]+)"|(\S+)', odak) for t in t if t]
-    terimler = [t for t in terimler if len(t) >= 3]
+    terimler = []
+    for ifade, sozcuk in re.findall(r'"([^"]+)"|(\S+)', odak):
+        t = bedesten.sade(ifade or sozcuk).strip()
+        if len(t) >= 3 and t not in terimler:
+            terimler.append(t)
     paragraflar = [p for p in re.split(r"\n\s*\n|\n", metin) if p.strip()]
     if not terimler or not paragraflar:
         return sonuc
     sade_p = [bedesten.sade(p) for p in paragraflar]
-    isabet = [i for i, p in enumerate(sade_p) if any(t in p for t in terimler)]
+    puan = [sum(t in p for t in terimler) for p in sade_p]
+    en_iyi = max(puan)
     cikti = dict(sonuc)
-    if not isabet:
+    if en_iyi == 0:
         cikti = _parcala(sonuc, 1)
-        cikti["odak_uyari"] = f"Metinde '{odak}' geçmiyor; kararın ilk parçası döndürüldü."
+        cikti["odak_uyari"] = f"Metinde '{odak}' geçmiyor; kararın ilk parçası döndürüldü. Karar konuyla ilgisiz olabilir."
         return cikti
+    # Çok terimli odakta yalnız tek terim eşleşen paragrafları, daha iyileri varsa alma
+    esik = en_iyi if len(terimler) >= 2 and en_iyi >= 2 else 1
+    adaylar = sorted((i for i, p in enumerate(puan) if p >= esik), key=lambda i: (-puan[i], i))
+    isabet = sorted(adaylar[:AZAMI_ODAK_PARAGRAF])
     secili = sorted({j for i in isabet for j in (i - 1, i, i + 1) if 0 <= j < len(paragraflar)} | {0, 1, 2})
     parcalar, onceki = [], -1
     for j in secili:
@@ -151,14 +169,17 @@ def _odakla(sonuc: dict, odak: str) -> dict:
         onceki = j
     if secili[-1] < len(paragraflar) - 1:
         parcalar.append("[…]")
-    son_paragraflar = paragraflar[-3:]  # hüküm fıkrası genelde sondadır
     govde = "\n".join(parcalar)
     if len(govde) > PARCA_BOYU:
         govde = govde[:PARCA_BOYU] + "\n[… kısaltıldı; daha dar odak ya da parca ile tam metin iste]"
     cikti["metin"] = govde
-    cikti["hukum_bolumu"] = "\n".join(p.strip() for p in son_paragraflar)[-2000:]
+    cikti["hukum_bolumu"] = "\n".join(p.strip() for p in paragraflar[-3:])[-2000:]
     cikti["odak"] = odak
     cikti["eslesen_paragraf"] = len(isabet)
+    cikti["terim_kapsami"] = f"{en_iyi}/{len(terimler)}"
+    if en_iyi < len(terimler):
+        cikti["odak_uyari"] = (f"Hiçbir paragraf terimlerin hepsini içermiyor (en iyi {en_iyi}/{len(terimler)}); "
+                               "karar konuyla kısmen ilgili olabilir.")
     cikti["not"] = "Yalnızca ilgili paragraflar; tam metin için odak vermeden karar_getir çağır."
     return cikti
 
@@ -167,8 +188,10 @@ def _odakla(sonuc: dict, odak: str) -> dict:
 async def karar_getir(karar_id: str, mahkeme: str = "yargitay", parca: int = 1, odak: str | None = None) -> dict:
     """Kararın resmî metnini getirir (id + mahkeme, ictihat_ara sonucundan).
 
-    TOKEN TASARRUFU: Kararın tamamı gerekmiyorsa `odak` ver (ör. odak="hakkaniyet indirimi");
-    yalnızca bu sözcüklerin geçtiği paragraflar + künye + hüküm bölümü döner.
+    TOKEN TASARRUFU: Kararın tamamı gerekmiyorsa `odak` ver (ör. odak='"hakkaniyet indirimi"' ya da
+    odak="performans savunma"); bu terimleri en çok içeren paragraflar + künye + hüküm bölümü
+    döner. Ayırt edici terimler seç (her kararda geçen "dava", "savunma" tek başına zayıftır).
+    `odak_uyari` gelirse karar konuyla ilgisiz olabilir: atıf yapmadan önce kontrol et.
     Tam metin ~12.000 karakterlik parçalarla gelir; `toplam_parca` > 1 ise gerekirse parca=2...
     Künyeyi ve alıntıları aynen aktar. `mahkeme` aramadakiyle aynı olmalı (adli/yargitay/danistay/
     bam/ilk_derece/kyb/uyusmazlik hepsi aynı kaynaktır; anayasa ve norm ayrıdır).
