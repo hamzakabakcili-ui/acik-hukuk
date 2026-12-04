@@ -49,6 +49,7 @@ TC kimlik no, adres, telefon, dosya numarası verirse bir kez uyar ve **maskeli*
 ## Akış
 1. **Soruyu netleştir** (eksikse tek soru): hukuk dalı, uyuşmazlık, aranan hukuki nokta, olay tarihi.
 2. **Mevzuat:** ilgili maddeleri `madde_getir` ile çek (numara bilinmiyorsa `mevzuat_ara` / `bilinen_kanunlar`).
+   Yönetmelik, tebliğ, Cumhurbaşkanlığı kararnamesi gerekiyorsa `mevzuat_ara(ifade, tur="kurum_yonetmeligi" | "teblig" | "cbk" | "hepsi")` → dönen `mevzuat_id` ile `madde_getir`.
 3. **Geniş arama** → görevli daireyi bul → **daraltılmış + güncel arama** → gerekirse üst kurul araması.
 4. **Oku:** en ilgili 3-5 kararı `odak` ile, kilit 1-2 kararı tam metin oku.
 5. **Raporla** (şablon aşağıda). Kararlar çelişiyorsa bunu açıkça yaz; hangi görüşün güncel olduğunu tarihle göster.

@@ -17,7 +17,7 @@ from turk_hukuku_ictihat import ortak as ictihat_ortak
 from turk_hukuku_ictihat.ortak import karar_onbellegi
 from turk_hukuku_mevzuat import mevzuat, registry
 
-from . import REPO_URL, __version__, bedesten
+from . import REPO_URL, __version__, bedesten, mevzuat_ek
 
 # Kaynak sitelere kendimizi dürüstçe tanıtalım (çatal olduğumuz için kendi adımızla).
 ictihat_ortak.USER_AGENT = f"acik-hukuk/{__version__} (+{REPO_URL})"
@@ -217,29 +217,49 @@ async def karar_getir(karar_id: str, mahkeme: str = "yargitay", parca: int = 1, 
 
 # --- Mevzuat -----------------------------------------------------------------
 
+def _kanun_disi(kimlik: str) -> bool:
+    k = mevzuat_ek.kimlik_mi(kimlik)
+    return bool(k and k[0] != 1)
+
+
 @mcp.tool()
 async def madde_getir(kanun: str, madde_no: int) -> dict:
-    """Bir kanun maddesinin RESMÎ güncel metnini getirir (mevzuat.gov.tr).
+    """Bir mevzuat maddesinin RESMÎ güncel metnini getirir (mevzuat.gov.tr).
 
     Maddeye atıf yapmadan önce bunu çağır. `metin` None ise madde yok/mülga: uydurma,
-    `uyari`yı aktar. kanun: kısaltma ("TBK"), numara ("6098") ya da kimlik ("1.5.6098").
+    `uyari`yı aktar.
+    kanun: kısaltma ("TBK", "HMK", "İİK"), kanun numarası ("6098") ya da mevzuat_id
+        ("1.5.6098"). Yönetmelik, tebliğ, CB kararnamesi vb. için mevzuat_ara'dan gelen
+        mevzuat_id'yi ver (ör. "7.5.47398", "19.5.1").
     """
+    if _kanun_disi(kanun):
+        return await anyio.to_thread.run_sync(partial(mevzuat_ek.madde, kanun, madde_no))
     return await anyio.to_thread.run_sync(partial(mevzuat.madde, kanun, madde_no))
 
 
 @mcp.tool()
-async def mevzuat_ara(ifade: str, nerede: str = "Baslik", adet: int = 10) -> dict:
-    """mevzuat.gov.tr'de KANUN arar; `mevzuat_id`'leri madde_getir'e verilebilir.
+async def mevzuat_ara(ifade: str, tur: str = "kanun", nerede: str = "Baslik", adet: int = 10) -> dict:
+    """mevzuat.gov.tr'de mevzuat arar; dönen `mevzuat_id` madde_getir / kanun_metni_getir'e verilir.
 
-    nerede: "Baslik" (kanun adında), "Icerik" (tam metinde) ya da "Tumu". adet: 1-50.
+    tur: "kanun" (varsayılan), "hepsi", "yonetmelik" (CB/BKK), "kurum_yonetmeligi"
+        (bakanlık/kurum yönetmelikleri: çoğu yönetmelik buradadır), "teblig", "cbk"
+        (Cumhurbaşkanlığı kararnamesi), "cb_yonetmeligi", "cb_karari", "cb_genelgesi", "khk",
+        "tuzuk", "universite_yonetmeligi". Türünden emin değilsen "hepsi".
+    nerede: "Baslik" (adında), "Icerik" (tam metinde) ya da "Tumu". adet: 1-50.
     """
-    return await anyio.to_thread.run_sync(partial(mevzuat.ara, ifade, nerede=nerede, adet=adet))
+    return await anyio.to_thread.run_sync(partial(mevzuat_ek.ara, ifade, tur=tur, nerede=nerede, adet=adet))
 
 
 @mcp.tool()
 async def kanun_metni_getir(kanun: str, parca: int = 1) -> dict:
-    """Kanunun RESMÎ güncel tam metnini parça parça getirir. Tek madde için madde_getir kullan."""
-    sonuc = await anyio.to_thread.run_sync(partial(mevzuat.tam_metin, kanun))
+    """Kanunun ya da başka bir mevzuatın (mevzuat_id ile) RESMÎ güncel tam metnini parça parça getirir.
+
+    Tek madde için madde_getir kullan. kanun: "TMK", "4721", "1.5.4721" ya da "7.5.47398".
+    """
+    if _kanun_disi(kanun):
+        sonuc = await anyio.to_thread.run_sync(partial(mevzuat_ek.tam_metin, kanun))
+    else:
+        sonuc = await anyio.to_thread.run_sync(partial(mevzuat.tam_metin, kanun))
     return _parcala(sonuc, parca)
 
 

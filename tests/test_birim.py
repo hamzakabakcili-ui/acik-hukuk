@@ -136,3 +136,12 @@ def test_odak_puanlama_genel_sozcugu_eler():
 def test_odak_kismi_kapsam_uyarir():
     o = server._odakla({"metin": GURULTULU.replace("objektif kriter", "objektif ölçüt")}, "performans kriter zamanaşımı")
     assert "odak_uyari" in o
+
+
+def test_mevzuat_kimligi():
+    from acik_hukuk import mevzuat_ek
+    assert mevzuat_ek.kimlik_mi("7.5.47398") == (7, 5, "47398")
+    assert mevzuat_ek.kimlik_mi("TBK") is None
+    assert server._kanun_disi("19.5.1") and not server._kanun_disi("1.5.6098") and not server._kanun_disi("6098")
+    with pytest.raises(ValueError):
+        mevzuat_ek.ara("x", tur="genelge-yok")

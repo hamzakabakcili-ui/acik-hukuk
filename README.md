@@ -5,7 +5,8 @@ Codex'e (ve Claude'a) **Türk içtihatı ve mevzuatı** araması kazandıran üc
 - **İçtihat:** Yargıtay, Danıştay, Bölge Adliye (istinaf), ilk derece hukuk mahkemeleri, kanun yararına
   bozma, Uyuşmazlık Mahkemesi, Anayasa Mahkemesi (bireysel başvuru + norm denetimi)
 - **Filtreler:** daire ("3 HD", "HGK", "İDDK", "İstanbul BAM 16. HD"), karar tarihi aralığı, en yeni önce sıralama
-- **Mevzuat:** mevzuat.gov.tr'deki güncel kanun metinleri, madde madde
+- **Mevzuat:** mevzuat.gov.tr'deki güncel metinler, madde madde: kanunlar, yönetmelikler, tebliğler,
+  Cumhurbaşkanlığı kararnameleri/yönetmelikleri/genelgeleri, KHK'ler, tüzükler
 - **Skill'ler:** `hukuki-arastirma` (künyesi doğrulanmış araştırma notu), `dilekce-taslak`
 
 Kararlar ve maddeler **resmî kaynaktan** çekilir; yapay zekânın karar numarası uydurmaması için

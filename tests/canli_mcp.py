@@ -77,6 +77,12 @@ async def main():
         kontrol("madde HMK 119", bool(m.get("metin")), (m.get("metin") or str(m))[:60])
         m = await cagir(s, "mevzuat_ara", ifade="tüketicinin korunması", adet=3)
         kontrol("mevzuat_ara", bool(m.get("sonuclar")), str(m.get("sonuclar", m))[:120])
+        y = await cagir(s, "mevzuat_ara", ifade="iş sağlığı ve güvenliği risk değerlendirmesi", tur="kurum_yonetmeligi", adet=1)
+        yid = (y.get("sonuclar") or [{}])[0].get("mevzuat_id", "")
+        m = await cagir(s, "madde_getir", kanun=yid, madde_no=4)
+        kontrol("yönetmelik maddesi", "MADDE 4" in (m.get("metin") or ""), f"{yid}: {(m.get('metin') or str(m))[:60]}")
+        c = await cagir(s, "mevzuat_ara", ifade="teşkilatı", tur="cbk", adet=1)
+        kontrol("CB kararnamesi arama", bool(c.get("sonuclar")), str(c.get("sonuclar", c))[:100])
         k = await cagir(s, "kanun_metni_getir", kanun="6100", parca=2)
         kontrol("kanun parça", k.get("parca") == 2 and k.get("toplam_parca", 0) > 2, f"{k.get('parca')}/{k.get('toplam_parca')}")
 
