@@ -49,6 +49,8 @@ KANUNLAR: dict[str, tuple[int, str]] = {
     "İNFAZ": (5275, "Ceza ve Güvenlik Tedbirlerinin İnfazı Hakkında Kanun"),
     "HUAK": (6325, "Hukuk Uyuşmazlıklarında Arabuluculuk Kanunu"),
     "GÜMRÜK": (4458, "Gümrük Kanunu"),
+    "TEBLİGAT": (7201, "Tebligat Kanunu"),
+    "ESKİ İŞK": (1475, "İş Kanunu (1475, kıdem tazminatı m.14 yürürlükte)"),
 }
 
 # Tertip 5 dışında yayımlanan kanunlar: kanun no -> mevzuat.gov.tr kimliği. Hepsi Ekim
@@ -59,6 +61,7 @@ OZEL_ID: dict[int, str] = {
     2004: "1.3.2004",   # İİK (1932)
     213: "1.4.213",     # VUK (1961)
     193: "1.4.193",     # GVK (1960)
+    7201: "1.3.7201",   # Tebligat Kanunu (1959)
 }
 
 
@@ -73,6 +76,9 @@ ALIAS: dict[str, str] = {
     "TİCARET": "TTK", "TICARET": "TTK",
     "CEZA": "TCK", "TURK CEZA KANUNU": "TCK",
     "İŞ KANUNU": "İŞK", "IS KANUNU": "İŞK", "İŞ K": "İŞK", "IS K": "İŞK",
+    "İK": "İŞK", "IK": "İŞK", "ISK": "İŞK", "IŞK": "İŞK",
+    "TK": "TEBLİGAT", "TEBLIGAT": "TEBLİGAT", "TEBLİGAT KANUNU": "TEBLİGAT",
+    "IIK": "İİK", "ICRA": "İİK", "İCRA": "İİK",
     "TÜKETİCİ": "TKHK", "TUKETICI": "TKHK",
     "KAT MÜLKİYETİ": "KMK", "KAT MULKIYETI": "KMK",
 }

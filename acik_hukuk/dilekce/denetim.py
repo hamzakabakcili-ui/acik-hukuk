@@ -265,8 +265,6 @@ _YZ_BAGLAC = re.compile(r"\b(bu\s+bağlamda|bu\s+çerçevede|bu\s+noktada|bu\s+d
 _ARZ = re.compile(r"\barz\s+(ve\s+talep\s+)?eder(im|iz)\b|\barz\s+olunur\b|\barzeder(im|iz)\b|"
                   r"\barz-ı\s+hal\b|\barz\s+ve\s+beyan\s+eder(im|iz)\b", re.I)
 _RICA = re.compile(r"\brica\s+eder(im|iz)\b", re.I)
-_MASRAF = re.compile(r"(vek[âa]let\s+ücret\w*|yargılama\s+gider\w*|masraf\w*)[^.]{0,120}?"
-                     r"(yüklet\w*|yüklen\w*|tahmil\w*|ödetil\w*|karşı\s+taraf\w*\s+üzerin\w*)", re.I)
 _GEREKCE = re.compile(r"\b(çünkü|zira|kötü\s?niyet\w*|açıkça\s+haksız|yalan\w*)\b", re.I)
 _EDERIZ = re.compile(r"\btalep\s+ederiz\b", re.I)
 _UNVAN = re.compile(r"(?<![\wÇĞİÖŞÜçğıöşü])(AV\.|av\.)")
@@ -403,9 +401,6 @@ def denetle(metin: str, tur: str = "dava") -> dict:
     for b in sonuc_bolumleri:
         govde = b.metin
         for desen, kural, seviye, oneri in (
-            (_MASRAF, "SONUC-MASRAF", UYARI,
-             "Yargılama giderlerine (vekâlet ücreti dahil) mahkemece resen hükmedilir (HMK m.332/1, m.323/1-ğ); "
-             "ayrıca istemek gerekmez. Avukat tercihiyle bırakılabilir."),
             (_GEREKCE, "SONUC-GEREKCE", UYARI,
              "Sonuç bölümünde gerekçe, ajitasyon ya da karşı tarafa nitelendirme olmaz; hâkim burayı hüküm "
              "fıkrasına aynen alabilmeli."),

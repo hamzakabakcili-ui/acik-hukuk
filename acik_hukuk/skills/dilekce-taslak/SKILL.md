@@ -24,9 +24,12 @@ Bu skill bir kalıp değil, deneyimli bir meslektaşın el kitabıdır. Kesin ku
    `madde_getir` ile çekilmiş olmalı. Künye araç çıktısındaki `atif` dizesiyle **aynen** yazılır. Alıntı karar
    metninden kelimesi kelimesine alınır, kısaltma "(…)" ile gösterilir. Araştırma yoksa önce `hukuki-arastirma`
    akışını uygula. Kaynağı gösterilmeyen "yerleşik içtihat" iddiası yazılmaz.
-2. **Uydurma yok.** Olay bilgisi eksikse `[…]` yer tutucu bırak ve teslimde "Eksik bilgiler" listesi ver.
-3. **Gizlilik.** Kişisel veriler maskeli kalır (`[DAVACI AD SOYAD]`, `[TCKN]`, `[ADRES]`). Gerçek bilgileri avukat
-   kendi bilgisayarında, UYAP editöründe ekler.
+2. **Uydurma yok.** Bilgi kullanıcının mesajında ya da verdiği belgelerde yoksa `[…]` yer tutucu bırak ve
+   teslimde "Eksik bilgiler" listesi ver. Belgelerde olan bilgi (ad, unvan, adres, dosya no, tarih, tutar) için
+   yer tutucu bırakılmaz; belgeden alınıp yazılır.
+3. **Kişisel veriler.** Avukat belgeleri ya da bilgileri kendisi verdiyse dilekçe bu gerçek bilgilerle doldurulur;
+   ayrıca maskelenmez. Avukat bilgileri maskeli verdiyse maske (`[DAVACI AD SOYAD]`, `[TCKN]`) olduğu gibi korunur.
+   Belgede bulunmayan kimlik numarası, IBAN ya da adres tahmin edilmez.
 4. Dilekçe metnine "taslaktır" notu yazılmaz. Avukat kontrolü gerektiği sohbette söylenir.
 5. **Süre** varsa (cevap, istinaf, temyiz, itiraz, idari dava) ilgili madde `madde_getir` ile doğrulanır ve
    teslimde kullanıcıya hatırlatılır.
@@ -47,9 +50,19 @@ Dilekçe deneyimli bir avukatın elinden çıkmış gibi okunmalı; yapay zekâ 
 ## Akış
 
 ### 1. Bilgi topla (eksikse tek mesajda sor)
-Dilekçe türü ve makam · taraflar ve sıfatları (maskeli) · dosya no ve karar bilgisi (kanun yolunda) ·
+Dilekçe türü ve makam · taraflar ve sıfatları · dosya no ve karar bilgisi (kanun yolunda) ·
 olaylar ve tarihleri · eldeki deliller · talep (ve dava değeri) · tebliğ/öğrenme tarihi (süre için).
 Dilekçe ilk görüşmeyle başlar. Talebe hizmet etmeyen bilgiyi isteme, gereken bilgiyi eksik bırakma.
+Belgede yazanı kullanıcıya sorma.
+
+**Belge verildiyse önce çapraz oku.** Her belgeden aşağıdakileri çıkar ve belgeleri birbirine karşı oku. Kısa
+bir not olarak tut (kullanıcıya göstermek zorunlu değil); çelişki ve dikkat çeken ayrıntı dilekçede vakıa olur:
+- **Kişiler ve temsil:** kim hangi sıfatla, kimin adına imza attı, oy kullandı, tebliğ aldı (vekâletname,
+  temsilci, yetkili). Aynı kişinin iki sıfatı (ör. hem yönetici hem başka ortağın vekili) ayrıca işaretlenir.
+- **Tarihler:** her belgenin tarihi, tebliğ ve öğrenme tarihleri; süre ve zamanaşımı hesabı bunlardan yapılır.
+- **Rakamlar:** tutar, oran, pay, nisap, faiz; belgeler arası farklar hesapla gösterilir.
+- **Önceki dilekçeler:** karşı tarafın ve müvekkilin daha önce ileri sürdüğü her itiraz, def'i ve talep
+  (bkz. "Önceki savunmalara sadakat").
 
 ### 2. Planla: dilekçeden önce tablo
 Her vakıa için tek satır. Delili veya normu olmayan satır ya düşer ya da kullanıcıya sorulur:
@@ -65,6 +78,15 @@ başta); süreç anlatımında kronolojik; çok başlıklı uyuşmazlıkta olgus
 Tablodaki her norm için `madde_getir`, gerekiyorsa her vakıa grubu için `ictihat_ara` → `karar_getir`
 (alıntı yapılacaksa tam metin). Görevli daireyi ve güncel kararı `hukuki-arastirma`'daki gibi bul. Aleyhe güncel
 karar çıkarsa dilekçeye koymasan da kullanıcıya bildir.
+- **Normun bütün unsurları.** Dayandığın maddeyi unsurlarına ayır (kim, hangi koşulla, hangi sürede, hangi
+  sonuçla) ve her unsuru bir vakıa ve delille karşıla. Karşılanmayan unsur varsa ya o vakıayı ekle ya başka bir
+  dayanağa geç. Örnek: TTK m.446/1-b toplantıya katılmayan ortağa, çağrı usulsüzlüğünün **kararın alınmasında
+  etkili olduğunu** ileri sürme şartıyla dava hakkı verir; etkililik ayrıca gösterilmezse dayanak eksik kalır.
+- **Mülga madde ve geçiş hükmü.** `madde_getir` sonucu `mulga` doluysa maddeyi hemen bırakma: dava, işlem ya da
+  hak kaldırma tarihinden önce doğmuşsa eski hüküm uygulanabilir. `uyari`daki adımlarla kaldıran kanunun ve bu
+  kanunun geçici maddelerini oku. Derdest bir dosyada karşı tarafın ya da müvekkilin dayandığı mülga hükmü
+  sessizce düşürme; geçiş durumunu açıklayarak savun veya kullanıcıya sor.
+- Alt madde ve ek/geçici madde de çekilebilir: `madde_getir("TTK", "5/A")`, `madde_getir("İŞK", "geçici 1")`.
 
 ### 4. Yaz: işaretleme dili
 Metni aşağıdaki sade işaretlemeyle yaz. `dilekce_kaydet` bunu UDF ve DOCX biçimine çevirir; biçimi elle verme.
@@ -147,8 +169,12 @@ başvuru formu.
 
 ### 6. Öz-okuma (denetleyicinin göremediği)
 - Her vakıada **Vakıa → Delil → Norm → Yargı** zinciri tam mı? İspatlanamayan vakıa çıkarıldı mı?
-- Sonuç ve istem, hâkimin hüküm fıkrasına **aynen** alabileceği kadar net mi? İçinde gerekçe veya masraf/vekâlet
-  ücreti kalıbı var mı?
+- Sonuç ve istem, hâkimin hüküm fıkrasına **aynen** alabileceği kadar net mi? İçinde gerekçe var mı?
+- Talepler rakamlı ve eksiksiz mi? Tutar, faiz türü ve başlangıcı, tazminat oranı **ve tutarı**, davanın
+  doğal yan istemleri (ör. genel kurul kararının iptalinde ilan ve tescil, TTK m.448/450 kapsamında).
+- Görülmekte olan davada önceki dilekçelerdeki itiraz ve def'ilerin hepsi korundu mu?
+- Dayanılan her normun bütün unsurları vakıa ve delille karşılandı mı? Belgeler arası çelişki ve temsil
+  ayrıntıları kullanıldı mı?
 - Gereksiz alıntı, gereksiz vakıa, gereksiz kelime var mı? ("Dilekçeye net yararı olmayan her şeyin net zararı
   vardır.")
 - Üslup: kişiselleştirme ("bizden", "mallarımız"), karşı vekile saldırı, uyuşmazlıkla bağlantısız isnat (TCK
@@ -167,10 +193,21 @@ Kısa istekte yalnız 1, 3 ve 5 yeterlidir.
    Editörü'nde açılıp gerçek bilgilerle tamamlanır ve e-imzayla imzalanır. Araç imza atmaz.
 6. Öneri: "Mümkünse bir gün bekletip yüksek sesle okuyun; önemli dilekçede bir meslektaşa okutun."
 
+## Önceki savunmalara sadakat
+Görülmekte olan davada (beyan, bilirkişi raporuna itiraz, cevaba cevap, ikinci cevap, istinaf, temyiz) müvekkilin
+önceki dilekçelerinde ileri sürdüğü **her** itiraz, def'i ve talep korunur:
+- Dava şartı ve ilk itirazlar, zamanaşımı ve hak düşürücü süre def'ileri, hukuki yarar ve dava türü itirazları
+  (ör. belirsiz alacak, kısmi dava), takas/mahsup, delil itirazları önceki dilekçeden tek tek listelenir.
+- Hepsi açıkça anılarak "aynen tekrar edilir, muhafaza edilir" denir; esasa dair yeni beyan bunların **yanında**
+  yazılır, yerine değil. Hiçbiri sessizce düşürülmez, kapsamı daraltılmaz.
+- Önceki bir itirazın artık savunulamayacağını düşünüyorsan (mülga norm, değişen içtihat) onu kendiliğinden
+  çıkarma: geçiş durumunu araştır, dilekçede koru ve kullanıcıya sor.
+
 ## Var olan bir dilekçeyi düzeltme veya denetleme
 Kullanıcının metnini işaretlemeye çevir (başlık `# `, etiketler `ETİKET : `, vakıalar `1. `, imza `>> `).
 Ardından `dilekce_denetle` çalıştır, bulguları satır numarasıyla ve önerilen düzeltmeyle göster. Kullanıcı
-isterse düzeltilmiş metni yaz ve kaydet. Dilekçedeki gerçek kişisel verileri ilk mesajda maskele.
+isterse düzeltilmiş metni yaz ve kaydet. Dilekçedeki bilgileri olduğu gibi koru; maskeleme yalnız kullanıcı
+isterse yapılır.
 
 ## Referanslar
 - `references/bolumler.md`: 9 bölüm (makam, taraflar, konu, açıklamalar, deliller, hukuki sebepler, sonuç,

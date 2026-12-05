@@ -228,12 +228,14 @@ def _kanun_disi(kimlik: str) -> bool:
 
 
 @mcp.tool()
-async def madde_getir(kanun: str, madde_no: int) -> dict:
+async def madde_getir(kanun: str, madde_no: int | str) -> dict:
     """Bir mevzuat maddesinin RESMÎ güncel metnini getirir (mevzuat.gov.tr).
 
-    Maddeye atıf yapmadan önce bunu çağır. `metin` None ise madde yok/mülga: uydurma,
-    `uyari`yı aktar.
-    kanun: kısaltma ("TBK", "HMK", "İİK"), kanun numarası ("6098") ya da mevzuat_id
+    Maddeye atıf yapmadan önce bunu çağır. `metin` None ise madde yok: uydurma, `uyari`yı
+    aktar. `mulga` doluysa madde yürürlükten kalkmıştır: `uyari`daki geçiş hükmü adımlarını
+    izle (derdest dosyada mülga madde hâlâ uygulanabilir).
+    madde_no: 344, "5/A", "geçici 1", "ek 2".
+    kanun: kısaltma ("TBK", "HMK", "İİK", "İK"), kanun numarası ("6098") ya da mevzuat_id
         ("1.5.6098"). Yönetmelik, tebliğ, CB kararnamesi vb. için mevzuat_ara'dan gelen
         mevzuat_id'yi ver (ör. "7.5.47398", "19.5.1").
     """

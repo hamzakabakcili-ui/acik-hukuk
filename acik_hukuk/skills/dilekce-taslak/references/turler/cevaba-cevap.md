@@ -11,6 +11,8 @@ Dava ve cevap dilekçelerine ilişkin hükümler kıyasen uygulanır.
 - Anlatım **tartışmacıdır**. Karşı dilekçenin her iddiası paragraf numarasıyla anılıp sırayla çürütülür:
   "Cevap Dilekçesinin 4 numaralı paragrafındaki … iddiası, … tarihli banka dekontu (EK-2) karşısında gerçeğe
   aykırıdır."
-- Daha önce söylenenler tekrar edilmez. "Dava dilekçemizdeki beyanlarımızı tekrar ederiz" demek yeterlidir.
+- Daha önce söylenenlerin gerekçesi tekrar edilmez; ama önceki dilekçedeki itiraz, def'i ve talepler (dava
+  şartı, zamanaşımı, hukuki yarar, takas vb.) adlarıyla tek tek anılıp "aynen tekrar ve muhafaza edilir" denir.
+  Toptan "beyanlarımızı tekrar ederiz" cümlesi yetmez; hiçbir def'i sessizce düşürülmez ya da daraltılmaz.
 - Sonuç, dava dilekçesindeki talebe atıf yapar: "Dava Dilekçemizdeki talep doğrultusunda davanın kabulüne karar
   verilmesini vekil olarak talep ederim."

@@ -103,12 +103,19 @@ def tam_metin(mevzuat_id: str) -> dict:
     return dict(_CACHE[mid])
 
 
-def madde(mevzuat_id: str, madde_no: int) -> dict:
+def madde(mevzuat_id: str, madde_no: int | str) -> dict:
+    etiket = mevzuat.madde_etiketi(madde_no)
     tm = tam_metin(mevzuat_id)
     # HTML görünümünde madde başı bazen satır içinde kalır; satır başı şartını gevşetiyoruz
-    metin = re.sub(r"(?<!\n)(MADDE\s+\d+\s*[-–])", r"\n\1", tm["metin"])
-    m = mevzuat._madde_ayikla(metin, int(madde_no))
+    metin = re.sub(r"(?<!\n)((?:(?:GEÇİCİ|Geçici|EK|Ek)\s+)?MADDE\s+\d+(?:\s*/\s*[A-ZÇĞİÖŞÜa-zçğıöşü])?\s*[-–])",
+                   r"\n\1", tm["metin"])
+    m = mevzuat._madde_ayikla(metin, madde_no)
+    mulga = mevzuat.mulga_bilgisi(m)
+    atif = f"{tm['mevzuat']} {etiket}"
+    if not m:
+        uyari = f"{etiket} bulunamadı (numara yanlış ya da mülga olabilir). Kaynak: {tm['kaynak']}"
+    else:
+        uyari = mevzuat.gecis_uyarisi(atif, mulga) if mulga else None
     return {"mevzuat": tm["mevzuat"], "tur": tm["tur"], "madde_no": madde_no,
             "mevzuat_id": tm["mevzuat_id"], "kaynak": tm["kaynak"], "metin": m,
-            "atif": f"{tm['mevzuat']} m.{madde_no} (kaynak: {tm['kaynak']})",
-            "uyari": None if m else f"m.{madde_no} bulunamadı (numara yanlış ya da mülga olabilir). Kaynak: {tm['kaynak']}"}
+            "atif": f"{atif} (kaynak: {tm['kaynak']})", "mulga": mulga, "uyari": uyari}
