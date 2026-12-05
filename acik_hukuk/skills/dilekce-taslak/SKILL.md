@@ -50,32 +50,51 @@ Metni aşağıdaki sade işaretlemeyle yaz. `dilekce_kaydet` bunu UDF ve DOCX bi
 # İSTANBUL ASLİYE HUKUK MAHKEMESİNE        ← makam (ortalı, kalın, 14 punto); birden çok satır olabilir
 
 DOSYA NO        : [ESAS NO]                ← ETİKET : değer (etiket tümü BÜYÜK HARF)
-DAVACI          : [DAVACI AD SOYAD] (TCKN: [TCKN])
-                  [ADRES]                  ← girintili satır = değer sütununda devam
-DAVANIN KONUSU  : … davasıdır.
+DAVACILAR       : 1. [DAVACI 1 AD SOYAD]
+                  2. [DAVACI 2 AD SOYAD]   ← girintili satır = değer sütununda devam
+DAVA KONUSU     : … davasıdır.
+DAVA DEĞERİ     : [TUTAR] TL (fazlaya ilişkin haklar saklıdır)
 
-AÇIKLAMALAR     :
+## AÇIKLAMALAR                             ← bölüm başlığı (ortalı, kalın)
 
-Taraflar … tarihinden beri evlidir.        ← düz paragraf (veriler)
+### I. Taşınmazın Mülkiyet Durumu          ← Romen rakamlı ara başlık (sola yaslı, kalın)
 
-1. **Vurucu ilk cümle.** Vakıa…            ← numaralı vakıa
+Taraflar … tarihinden beri …               ← düz paragraf (veriler)
+
+1. **Vurucu ilk cümle.** Vakıa…            ← numaralı vakıa (numara kendiliğinden kalın)
    Delil… (EK-1). Norm (TMK m.…). Yargı.   ← girintili satır = aynı vakıanın yeni paragrafı
+
+a) Alt olgu,                               ← vakıanın altındaki a) b) maddeleri bir kademe içeride
+b) Alt olgu.
+
+### II. …                                  ← her ara başlıkta numara yeniden 1'den başlar
 
 > "Karardan aynen alıntı…"                 ← blok alıntı (iki yandan girintili)
 
-SONUÇ VE İSTEM  : … karar verilmesini vekil olarak talep ederim.
+## İHTİYATİ TEDBİR TALEBİ                  ← varsa ayrı bölüm (kendi zinciriyle)
+
+DELİLLER        : 1. …
+CELBİ İSTENEN BELGELER : 1. … (… Müdürlüğünden)
+HUKUKİ SEBEPLER : TMK m.…, HMK m.…
+SONUÇ VE İSTEM  : Yukarıda açıklanan nedenlerle;
+
+1. … konulmasına,                          ← her talep ayrı numara, virgülle biter
+2. … tesciline,
+
+karar verilmesini vekil olarak talep ederim.
 
 >> [TARİH]                                 ← sağ blok (tarih, imza)
->> Saygılarımla,
->> Davacı [AD SOYAD] Vekili
+>> Davacılar Vekili
 >> Av. [VEKİL AD SOYAD]
 
 EKLER:
 EK-1: … (1 sayfa)
 ```
+- Açıklamalar kısa ise ara başlık gerekmez; düz numaralı vakıalar yeterlidir. Birden çok uyuşmazlık
+  başlığı (mülkiyet, sözleşme, değer, tedbir) varsa **olgusal sıralama** için `### I.`, `### II.` kullan.
 - `**kalın**`, `*italik*`: yalnızca gerçekten kritik **kısa** ifadelerde kullanılır. Metin içinde büyük harfle
   paragraf yazılmaz.
-- Boş satır paragrafı bitirir. Uzun bir satırı bölmek gerekmez.
+- Boş satır paragrafı bitirir. Uzun bir satırı bölmek gerekmez. Sayfa numarası dosyaya kendiliğinden eklenir.
 
 Bölüm bölüm kurallar `references/bolumler.md`'de, türe özgü şablonlar `references/turler/` klasöründedir.
 Yazmadan önce türün dosyasını oku:

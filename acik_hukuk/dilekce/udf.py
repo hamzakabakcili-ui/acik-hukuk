@@ -23,6 +23,9 @@ from . import model
 from .model import Belge
 
 FORMAT_ID = "1.8"
+# Sayfa numarası: gerçek UYAP dosyalarındaki <footer> öğesi (elements'in son çocuğu). Numara
+# pageNumber-* özellikleriyle çizilir; altbilgi paragrafı metnin sonundaki boş satıra bağlanır.
+SAYFA_NO_KODU = "BSP32_40"     # UYAP 5.4.21'de denendi: alt ortada yalnız sayfa no ("2"); 2120 = sağda "2/2"
 _GECERSIZ = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]")
 
 
@@ -42,7 +45,7 @@ def _cdata(metin: str) -> str:
     return "<![CDATA[" + metin.replace("]]>", "]]]]><![CDATA[>") + "]]>"
 
 
-def content_xml(belge: Belge) -> str:
+def content_xml(belge: Belge, sayfa_no: bool = True, sayfa_no_kodu: str = SAYFA_NO_KODU) -> str:
     metin_parcalari: list[str] = []
     paragraf_xml: list[str] = []
     ofset = 0
@@ -73,6 +76,23 @@ def content_xml(belge: Belge) -> str:
             LeftIndent=_sayi(sol), RightIndent=_sayi(p.sag_girinti),
             FirstLineIndent=_sayi(ilk), SpaceAbove=_sayi(p.once), SpaceBelow=_sayi(p.sonra),
             TabSet=sekme) + ">" + "".join(runs) + "</paragraph>")
+
+    if sayfa_no:
+        altbilgi_ofset = ofset
+        metin_parcalari.append("\n")
+        ofset += 1
+        paragraf_xml.append(
+            "<footer" + _oz(**{
+                "background": "-1", "foreground": "-8355712", "pageNumber-color": "-16777216",
+                "pageNumber-fontBold": "false", "pageNumber-fontFace": model.YAZI_TIPI,
+                "pageNumber-fontItalic": "false", "pageNumber-fontSize": "11",
+                "pageNumber-foreStr": "", "pageNumber-spec": sayfa_no_kodu}) + ">"
+            + "<paragraph" + _oz(Alignment=model.ORTA, LineSpacing="0.0", LeftIndent="0.0", RightIndent="0.0",
+                                 SpaceAbove="0.0", SpaceBelow="0.0", description="Gövde",
+                                 family=model.YAZI_TIPI, resolver="default", size=model.PUNTO) + ">"
+            + "<content" + _oz(family=model.YAZI_TIPI, resolver="default", size=model.PUNTO,
+                               startOffset=altbilgi_ofset, length=1) + " />"
+            + "</paragraph></footer>")
 
     tum_metin = "".join(metin_parcalari)
     sayfa = "<pageFormat" + _oz(

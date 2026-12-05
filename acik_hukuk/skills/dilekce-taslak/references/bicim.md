@@ -13,6 +13,10 @@ komutu verilmez.
 | Paragraflar | Aralarında boşluk; başlıktan sonra 2–3 satır boşluk |
 | Etiketler | "DAVACI  :  değer". Taşan değer satırları iki nokta hizasından devam eder. |
 | İmza bloğu | Sağ yarıda, ortalı |
+| Bölüm başlığı (`## AÇIKLAMALAR`) | Ortalı, kalın, 12 punto, önünde boşluk |
+| Ara başlık (`### I. …`) | Sola yaslı, kalın, Romen rakamlı |
+| Vakıa numarası | Kalın ("**1.**"); alt maddeler (a, b) bir kademe içeride |
+| Sayfa numarası | Altta ortada, yalnız sayfa no (UDF'de UYAP altbilgisi, DOCX'te PAGE alanı) |
 
 ## Dosya biçimleri
 - **UDF** (`bicim="udf"`): UYAP Doküman Editörü'nün biçimidir (içinde `content.xml` bulunan bir ZIP). UYAP

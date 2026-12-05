@@ -28,7 +28,8 @@ def test_altin_ornek_temiz():
             "imza"} <= set(r["ozet"]["bolumler"])
 
 
-@pytest.mark.parametrize("dosya,tur", [("zina-bosanma.md", "dava"), ("kira-cevap.md", "cevap")])
+@pytest.mark.parametrize("dosya,tur", [("zina-bosanma.md", "dava"), ("kira-cevap.md", "cevap"),
+                                      ("tapu-iptal-romen.md", "dava")])
 def test_altin_ornekler(dosya, tur):
     r = dilekce.denetle((ORNEKLER / dosya).read_text(encoding="utf-8"), tur)
     assert (r["ozet"]["hata"], r["ozet"]["uyari"]) == (0, 0), r["bulgular"]
@@ -221,7 +222,10 @@ def test_udf_yapisi_ve_ofsetler(tmp_path):
 
 def test_udf_paragraf_ozellikleri(tmp_path):
     kok = _udf_kok(udf.yaz(model.ayristir(ALTIN), tmp_path / "d.udf"))
-    paragraflar = list(kok.iter("paragraph"))
+    paragraflar = kok.findall("elements/paragraph")          # gövde (altbilgi hariç)
+    altbilgi = kok.find("elements")[-1]
+    assert altbilgi.tag == "footer" and altbilgi.get("pageNumber-spec") == udf.SAYFA_NO_KODU
+    assert int(altbilgi.find("paragraph/content").get("length")) == 1
     baslik = paragraflar[0]
     assert baslik.get("Alignment") == "1"
     assert next(baslik.iter("content")).get("size") == str(model.BASLIK_PUNTO)
@@ -266,6 +270,11 @@ def test_docx_bicim(tmp_path):
     assert ilk.find(f"{W}pPr/{W}jc").get(f"{W}val") == "center"
     assert ilk.find(f".//{W}sz").get(f"{W}val") == "28"
     assert any(r.find(f"{W}tab") is not None for r in belge.iter(f"{W}r"))
+    with zipfile.ZipFile(yol) as z:
+        altbilgi = z.read("word/footer1.xml").decode()
+        iliski = z.read("word/_rels/document.xml.rels").decode()
+    assert " PAGE " in altbilgi and "footer1.xml" in iliski
+    assert belge.find(f"{W}body/{W}sectPr/{W}footerReference") is not None
 
 
 # --- kaydet ----------------------------------------------------------------------------
@@ -341,3 +350,73 @@ def test_kaydet_noktali_ad_klasor_ve_uzerine_yazmama(tmp_path):
 def test_ek_listesi_etiket_degil():
     b = model.ayristir("EKLER:\nEK-1: Polis tutanağı (1 sayfa)\nEK 2: Vekâletname\n")
     assert [p.tur for p in b.paragraflar] == ["etiket", "govde", "govde"]
+
+
+# --- Romen rakamlı şablon (harmanlama) ---------------------------------------------------
+
+ROMEN = """# İSTANBUL ASLİYE HUKUK MAHKEMESİNE
+
+DAVACILAR       : 1. [DAVACI 1]
+                  2. [DAVACI 2]
+VEKİLİ          : Av. [VEKİL]
+DAVALI          : [DAVALI]
+DAVA KONUSU     : Tapu iptali ve tescil davasıdır.
+DAVA DEĞERİ     : 10.000,00 TL (fazlaya ilişkin haklar saklıdır)
+
+## AÇIKLAMALAR
+
+### I. Taşınmazın Mülkiyet Durumu
+
+1. **Taşınmazda kat irtifakı kurulmamıştır.** Tapu kaydı (EK-1).
+
+a) Birinci alt olgu,
+b) İkinci alt olgu.
+
+### II. Sözleşme
+
+1. Sözleşme 18.02.1987 tarihlidir (EK-2).
+
+## İHTİYATİ TEDBİR TALEBİ
+
+Payların devri halinde telafisi güç zarar doğacaktır (HMK m.389).
+
+DELİLLER        : 1. Tapu kaydı (EK-1)
+CELBİ İSTENEN BELGELER : 1. Tapu Müdürlüğünden tedavül kayıtları
+HUKUKİ SEBEPLER : TMK m.1025, HMK m.389
+SONUÇ VE İSTEM  : Yukarıda açıklanan nedenlerle;
+
+1. Dava konusu paylar üzerine ihtiyati tedbir konulmasına,
+2. Davalı adına kayıtlı payın iptali ile davacılar adına tesciline,
+
+karar verilmesini vekil olarak talep ederim.
+
+>> [TARİH]
+>> Davacılar Vekili
+>> Av. [VEKİL]
+
+EKLER:
+EK-1: Tapu kaydı
+EK-2: Sözleşme
+EK-3: Vekâletname
+"""
+
+
+def test_romen_sablon_ayristirma():
+    b = model.ayristir(ROMEN)
+    turler = [p.tur for p in b.paragraflar]
+    assert turler.count("bolum") == 2 and turler.count("altbaslik") == 2
+    bolum = next(p for p in b.paragraflar if p.tur == "bolum")
+    assert bolum.hizalama == model.ORTA and bolum.parcalar[0].kalin
+    numara = next(p for p in b.paragraflar if p.tur == "numarali")
+    assert numara.parcalar[0].kalin and numara.sol_girinti == pytest.approx(model.NUMARA_GIRINTI)
+    alt = next(p for p in b.paragraflar if p.tur == "numarali" and p.parcalar[0].metin.startswith("a)"))
+    assert alt.sol_girinti == pytest.approx(2 * model.NUMARA_GIRINTI) and not alt.parcalar[0].kalin
+
+
+def test_romen_sablon_denetimi():
+    r = dilekce.denetle(ROMEN, "dava")
+    assert (r["ozet"]["hata"], r["ozet"]["uyari"]) == (0, 0), r["bulgular"]
+    assert {"aciklamalar", "deger", "celp", "tedbir"} <= set(r["ozet"]["bolumler"])
+    eksik = ROMEN.replace("## AÇIKLAMALAR\n", "")
+    assert any(b["kural"] == "BOLUM-EKSIK" and "AÇIKLAMALAR" in b["alinti"]
+               for b in dilekce.denetle(eksik, "dava")["bulgular"])

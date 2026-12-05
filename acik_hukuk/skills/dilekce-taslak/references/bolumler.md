@@ -30,7 +30,9 @@ Ortalı, büyük harf, `# ` ile yazılır.
 - Dosya numarası başlığın altında, sola yaslı: `DOSYA NO : 2025/123 Esas`.
 
 ## 2. Taraflar (HMK m.119/1-b, c, ç; m.342/2-a)
-Ad soyad, TCKN, adres; vekilin ad soyadı ve adresi. Etiket olarak **yalnız taraf sıfatı** yazılır (TARAF-SIFAT).
+Ad soyad, TCKN, adres; vekilin ad soyadı ve adresi. Birden çok taraf numaralanır (`DAVACILAR : 1. …`,
+girintili satırda `2. …`). Belirsiz taraflar da sıfatla tanımlanabilir ("… tarihli sözleşmeyle devralan ve
+halen tapuda malik görünen kişiler"). Etiket olarak **yalnız taraf sıfatı** yazılır (TARAF-SIFAT).
 
 | ✗ | ✓ |
 |---|---|
@@ -50,10 +52,14 @@ Konu bir özet değildir. **"Bu ne dilekçesi?"** sorusunun tek cümlelik cevab�
 - "Davaya cevaplarımız ile dava şartı yokluğuna ilişkin beyanımızdır." Önemli bir itiraz konuya yazılır.
 - **İdari davada** iptali istenen işlem tarih ve sayısıyla yazılır (KONU-IDARI): "Davalı … Belediyesinin
   03.09.2025 tarih ve 247 sayılı kamulaştırma kararının iptali davasıdır."
-- Değeri olan davalarda dava değeri veya harca esas değer yazılır.
+- Değeri olan davalarda dava değeri ayrı etiketle yazılır: `DAVA DEĞERİ : 10.000,00 TL (fazlaya ilişkin
+  haklar saklıdır)`. Konuya ayrıntı, gerekçe ya da ara talepler yazılmaz; onlar açıklamalara ve sonuca aittir.
 
 ## 4. Açıklamalar (HMK m.119/1-e; m.129/1-d)
-Dilekçenin gövdesidir.
+Dilekçenin gövdesidir. Başlığı ortalı bölüm başlığı olarak yazılır: `## AÇIKLAMALAR`. Uyuşmazlık birden çok
+başlık içeriyorsa (mülkiyet durumu, sözleşme, değer dengesizliği, önceki davalar) her biri **Romen rakamlı ara
+başlık** alır (`### I. Taşınmazın Mülkiyet Durumu`) ve vakıa numarası her ara başlıkta 1'den başlar. Bu,
+Tekin'in olgusal sıralamasının yazıdaki karşılığıdır. Ara başlık bir cümle değil, konunun adıdır.
 1. **Veriler:** uyuşmazlığın objektif çerçevesi (evlilik tarihi, sözleşme tarihi, tarafların sıfatı). Numarasız,
    kısa paragraf.
 2. **Vakıalar:** numaralandırılır (VAKIA-NUMARA). Numara her paragrafa değil **her vakıaya** verilir. Bir vakıa
@@ -62,6 +68,16 @@ Dilekçenin gövdesidir.
 4. Ana talep ana zincirle kurulur. Yan talepler (ihtiyati tedbir, görev/yetki itirazı, zamanaşımı def'i) her biri
    kendi zinciriyle aynı bölümde ve ayrı numarayla yazılır.
 5. Talebe doğrudan ya da dolaylı hizmet etmeyen, **ispatlanamayan** vakıa yazılmaz.
+
+## 4a. Usul talepleri: ihtiyati tedbir, celp, keşif ve bilirkişi
+- **İhtiyati tedbir** (HMK m.389 vd.) ayrı bir bölüm olarak yazılır (`## İHTİYATİ TEDBİR TALEBİ`) ya da son
+  ara başlık olur. Tedbirin şartları (telafisi güç zarar, yaklaşık ispat) kendi zinciriyle gösterilir. Talep
+  sonuçta ayrı bent olur. Başlığın altında `# İHTİYATİ TEDBİR TALEPLİDİR` satırı da kullanılabilir.
+- **Celbi istenen belgeler** ayrı etiketle listelenir (`CELBİ İSTENEN BELGELER :`): her belge, nereden
+  getirtileceğiyle (noterlik, tapu müdürlüğü, belediye, mahkeme dosyası).
+- **Delil tespiti / keşif ve bilirkişi incelemesi** isteniyorsa ayrı etiketle, bilirkişinin cevaplayacağı
+  sorular numaralı yazılır.
+- Bu bölümler Tekin'in "önemli talepler belirgin yazılır" kuralının uygulamasıdır; açıklamaları uzatmaz.
 
 ## 5. Deliller (HMK m.119/1-f; İYUK m.3/2-b)
 - Zincirde gösterilen deliller numaralı listelenir. Vakıadan bağımsız deliller (nüfus kaydı, tapu kaydı) de
@@ -84,13 +100,17 @@ dayanağı madde düzeyinde göstermektir. Her madde `madde_getir` ile doğrulan
   avukat bir hakkı talep etmektedir. "Rica ederim" de aynı sebeple kullanılmaz (SONUC-RICA). Doğrusu: "**talep
   ederim**".
 - "Ederiz" değil, "**vekil olarak talep ederim**" (SONUC-EDERIZ). "Davamızın kabulü" kabul edilebilir.
-- Karmaşık taleplerde alt alta numaralı sıralanır:
+- Karmaşık taleplerde alt alta numaralı sıralanır. Her bent bir hüküm fıkrasıdır ve virgülle biter; son
+  satır tek başına "karar verilmesini vekil olarak talep ederim." olur:
   ```
-  SONUÇ VE İSTEM  : Davamızın kabulü ile;
-                    1. Davalının … TL maddi tazminatı … tarihinden itibaren işleyecek ticari temerrüt faiziyle birlikte davacı müvekkile ödemesine,
-                    2. …
-                    karar verilmesini vekil olarak talep ederim.
+  SONUÇ VE İSTEM  : Yukarıda açıklanan nedenlerle;
+
+  1. Dava konusu paylar üzerine ihtiyati tedbir konulmasına,
+  2. Davalı adına kayıtlı … payın iptali ile davacılar adına tesciline,
+
+  karar verilmesini vekil olarak talep ederim.
   ```
+  "Yargılama giderleri ve vekâlet ücretinin davalıya yükletilmesine" bendi yazılmaz (HMK m.332/1).
 
 ## 8. İmza (HMK m.119/1-h)
 ```
