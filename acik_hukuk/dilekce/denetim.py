@@ -238,6 +238,29 @@ _GEREKSIZ = [
     (re.compile(r"\bhaksız\s+ve\s+hukuka\s+aykırı\b", re.I),
      "kalıp ikileme — hangisi olduğunu somut olarak göster"),
 ]
+# Yapay zekâ metinlerine özgü kalıplar: hukuk diline yabancı, içeriği olmayan dolgu ifadeler
+_YZ_KALIP = [
+    (re.compile(r"\b(önemle|özellikle)\s+(belirtmek|vurgulamak|altını\s+çizmek)\s+(gerekir|isteriz|isterim)", re.I),
+     "dolgu giriş; vakıayı doğrudan yaz"),
+    (re.compile(r"\baltını\s+çiz(mek|eriz|erim|mek\s+gerekir)\b", re.I), "dolgu ifade; doğrudan yaz"),
+    (re.compile(r"\bunutulmamalıdır\s+ki\b|\bgöz\s+ardı\s+edilmemelidir\b", re.I),
+     "öğüt tonu; hâkime ne düşüneceğini söyleme, vakıayı ve delili göster"),
+    (re.compile(r"\b(büyük|kritik|hayati|son\s+derece\s+büyük)\s+(bir\s+)?önem(e\s+sahip|\s+taşı\w*)", re.I),
+     "soyut önem vurgusu; neden önemli olduğunu somut sonuçla göster"),
+    (re.compile(r"\bkilit\s+(bir\s+)?(rol|öneme?)\b", re.I), "çeviri kokan kalıp; somut etkiyi yaz"),
+    (re.compile(r"\b(açıkça\s+ortadadır|aşik[âa]rdır|tartışmasızdır|yadsınamaz\w*|inkâr\s+edilemez\w*)", re.I),
+     "ispat yerine kesinlik iddiası; delile bağla (\"… EK-2'deki sözleşmenin 4. maddesinden anlaşılmaktadır\")"),
+    (re.compile(r"\b(şüphesiz|kuşkusuz|elbette)\b", re.I), "gereksiz pekiştirme"),
+    (re.compile(r"\b(yalnızca|sadece)\b[^.]{1,80}?\baynı\s+zamanda\b|\b\w+(makla|mekle)\s+kalma\w*", re.I),
+     "\"yalnızca … değil, aynı zamanda …\" kalıbı; iki vakıayı ayrı cümlelerle yaz"),
+    (re.compile(r"\b(kapsamlı|derinlemesine|bütüncül)\s+(bir\s+)?(şekilde|biçimde|olarak|inceleme|değerlendirme)", re.I),
+     "içi boş nitelendirme; neyin incelendiğini yaz"),
+    (re.compile(r"(^|[.!?]\s+)(özetle|kısacası|sonuç\s+olarak|nihayetinde|tüm\s+bu\s+(bilgiler|açıklamalar)\s+ışığında)\b", re.I),
+     "paragraf sonu özet kalıbı; dilekçede özet yalnız sonuç ve istemdedir"),
+    (re.compile(r"(^|[.!?]\s+)(peki|acaba)\b[^.?]*\?", re.I), "retorik soru; iddiayı düz cümleyle kur"),
+]
+_YZ_BAGLAC = re.compile(r"\b(bu\s+bağlamda|bu\s+çerçevede|bu\s+noktada|bu\s+doğrultuda|öte\s+yandan|"
+                        r"bununla\s+birlikte|ayrıca\s+belirtmek\s+gerekir)\b", re.I)
 # yalnız hitap kalıpları; iktisattaki "arz ve talep (durumu)" yakalanmaz
 _ARZ = re.compile(r"\barz\s+(ve\s+talep\s+)?eder(im|iz)\b|\barz\s+olunur\b|\barzeder(im|iz)\b|"
                   r"\barz-ı\s+hal\b|\barz\s+ve\s+beyan\s+eder(im|iz)\b", re.I)
@@ -306,16 +329,16 @@ def denetle(metin: str, tur: str = "dava") -> dict:
     for no, baslik in basliklar:
         y = _yalin(baslik)
         if re.search(r"\bsayin\b", y):
-            ekle("MAKAM-SAYIN", HATA, no, baslik, "Başlıkta saygı ifadesi olmaz: \"Sayın\" kaldırılmalı.")
+            ekle("MAKAM-SAYIN", UYARI, no, baslik, "Başlıkta saygı ifadesi olmaz: \"Sayın\" kaldırılmalı.")
         if "nobetci" in y:
-            ekle("MAKAM-NOBETCI", HATA, no, baslik,
+            ekle("MAKAM-NOBETCI", UYARI, no, baslik,
                  "\"Nöbetçi\" UYAP öncesi tevzi tabiridir; kaldır (ör. İSTANBUL ASLİYE HUKUK MAHKEMESİNE).")
         if re.search(r"hakimlig", y) and not any(i in y for i in _HAKIMLIK_ISTISNA):
-            ekle("MAKAM-HAKIMLIK", HATA, no, baslik,
+            ekle("MAKAM-HAKIMLIK", UYARI, no, baslik,
                  "Mahkemeye \"Hâkimliği\" diye hitap edilmez (hâkimlik yalnız sulh ceza, infaz, icra ceza "
                  "gibi hâkimlik teşkilatlarıdır): \"… MAHKEMESİNE\".")
         if re.search(r"[A-ZÇĞİÖŞÜa-zçğıöşü]['’][A-ZÇĞİÖŞÜa-zçğıöşü]", baslik):
-            ekle("MAKAM-KESME", HATA, no, baslik,
+            ekle("MAKAM-KESME", UYARI, no, baslik,
                  "Kurum adlarına gelen ek kesmeyle ayrılmaz: \"MAHKEMESİ'NE\" → \"MAHKEMESİNE\".")
         if re.search(r"dairesi\s+baskanligina", y):
             ekle("MAKAM-DAIRE", UYARI, no, baslik,
@@ -338,7 +361,7 @@ def denetle(metin: str, tur: str = "dava") -> dict:
     for b in bolumler:
         y = _yalin(b.etiket)
         if any(k in y for k in _TARAF_KELIMELERI) and any(k in y for k in _TARAF_ICERIK):
-            ekle("TARAF-SIFAT", HATA, b.satir, b.etiket,
+            ekle("TARAF-SIFAT", UYARI, b.satir, b.etiket,
                  "Bu bölüme yalnız taraf sıfatı yazılır (DAVACI, DAVALI, İSTİNAF EDEN DAVALI…); "
                  "dilekçenin içeriği KONU bölümüne aittir (HMK m.342/2-a, m.364/2-a).")
 
@@ -396,7 +419,7 @@ def denetle(metin: str, tur: str = "dava") -> dict:
 
     # 8) Metin geneli kalıplar
     for no, m in _satir_bul(satirlar, _ARZ):
-        ekle("SONUC-ARZ", HATA, no, satirlar[no - 1],
+        ekle("SONUC-ARZ", UYARI, no, satirlar[no - 1],
              "\"Arz etmek\" hiyerarşi bildirir; avukatla mahkeme arasında hiyerarşi yoktur ve hak talebiyle "
              "bağdaşmaz: \"talep ederim\".")
     for no, m in _satir_bul(satirlar, _EDERIZ):
@@ -405,7 +428,7 @@ def denetle(metin: str, tur: str = "dava") -> dict:
     for no, m in _satir_bul(satirlar, _RICA):
         ekle("SONUC-RICA", UYARI, no, satirlar[no - 1], "\"Rica\" da hiyerarşik bir ifadedir: \"talep ederim\".")
     for no, m in _satir_bul(satirlar, _KISISEL_HATA):
-        ekle("KISISEL-ZAMIR", HATA, no, m.group(0),
+        ekle("KISISEL-ZAMIR", UYARI, no, m.group(0),
              "Dava kişiselleştirilmez; vekil müvekkilin işini görür (TBK m.502): \"bizden\" → \"müvekkilden\", "
              "\"mallarımızı\" → \"müvekkilin mallarını\".")
     for no, m in _satir_bul(satirlar, _KISISEL_UYARI):
@@ -422,11 +445,28 @@ def denetle(metin: str, tur: str = "dava") -> dict:
                  "Kişiye yönelik olumsuz nitelendirme ancak gerçek ve somut vakıaya dayanır ve uyuşmazlıkla "
                  "bağlantılıysa cezasızdır (TCK m.128). Değilse çıkar; öyleyse somut vakıayla ve delille yaz.")
     for no, m in _satir_bul(satirlar, _UNVAN):
-        ekle("UNVAN", HATA, no, m.group(0), "Unvan TDK kısaltmasıyla: \"Av.\" (büyük A, küçük v).")
+        ekle("UNVAN", UYARI, no, m.group(0), "Unvan TDK kısaltmasıyla: \"Av.\" (büyük A, küçük v).")
     for no, (desen, oneri) in ((no, g) for no in range(1, len(satirlar) + 1) for g in _GEREKSIZ):
         m = desen.search(satirlar[no - 1])
         if m and not satirlar[no - 1].strip().startswith(">"):
             ekle("GEREKSIZ-KELIME", UYARI, no, m.group(0), oneri)
+
+    # 8a) Yapay zekâ kalıpları
+    for no, (desen, oneri) in ((no, g) for no in range(1, len(satirlar) + 1) for g in _YZ_KALIP):
+        m = desen.search(satirlar[no - 1])
+        if m and not _alinti_mi(satirlar[no - 1]):
+            ekle("YZ-KALIP", UYARI, no, m.group(0).strip(), oneri)
+    govde = [s for s in satirlar if not s.strip().startswith(("#", ">"))]
+    baglac = [m.group(0) for s in govde for m in _YZ_BAGLAC.finditer(s)]
+    if len(baglac) >= 3:
+        ekle("YZ-BAGLAC", UYARI, 0, ", ".join(baglac[:6]),
+             f"{len(baglac)} kalıp bağlaç var (\"bu bağlamda\", \"öte yandan\" …). Cümleleri vakıa sırası "
+             "bağlasın; bağlaç gerekiyorsa \"bu itibarla\", \"nitekim\", \"kaldı ki\" gibi hukuk diline ait olanı seç.")
+    tire = sum(s.count("—") for s in govde)
+    if tire >= 2:
+        ekle("YZ-TIRE", UYARI, 0, f"{tire} uzun tire (—)",
+             "Uzun tire Türkçe hukuk metninde kullanılmaz, yapay zekâ metninin tipik izidir: virgül, noktalı "
+             "virgül, iki nokta ya da yeni cümle kullan.")
 
     # 9) Kaynaksız içtihat iddiası (aynı paragraf ya da sonraki 3 satırda künye yoksa)
     for no, m in _satir_bul(satirlar, _KAYNAKSIZ):

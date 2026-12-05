@@ -44,18 +44,18 @@ def test_ederiz_tum_metinde():
 BOZUK = [
     # (eski, yeni, tür, kural, seviye)
     ("# İSTANBUL ASLİYE HUKUK MAHKEMESİNE", "# İSTANBUL ASLİYE HUKUK MAHKEMESİ SAYIN HAKİMLİĞİNE",
-     "dava", "MAKAM-SAYIN", "hata"),
+     "dava", "MAKAM-SAYIN", "uyari"),
     ("# İSTANBUL ASLİYE HUKUK MAHKEMESİNE", "# İSTANBUL NÖBETÇİ ASLİYE HUKUK MAHKEMESİNE",
-     "dava", "MAKAM-NOBETCI", "hata"),
+     "dava", "MAKAM-NOBETCI", "uyari"),
     ("# İSTANBUL ASLİYE HUKUK MAHKEMESİNE", "# İSTANBUL ASLİYE HUKUK MAHKEMESİ HAKİMLİĞİNE",
-     "dava", "MAKAM-HAKIMLIK", "hata"),
+     "dava", "MAKAM-HAKIMLIK", "uyari"),
     ("# İSTANBUL ASLİYE HUKUK MAHKEMESİNE", "# İSTANBUL ASLİYE HUKUK MAHKEMESİ'NE",
-     "dava", "MAKAM-KESME", "hata"),
+     "dava", "MAKAM-KESME", "uyari"),
     ("# İSTANBUL ASLİYE HUKUK MAHKEMESİNE", "# YARGITAY 2. HUKUK DAİRESİ BAŞKANLIĞINA",
      "dava", "MAKAM-DAIRE", "uyari"),
     ("# İSTANBUL ASLİYE HUKUK MAHKEMESİNE", "# İSTANBUL İDARE MAHKEMESİ HAKİMİNE",
      "idari_dava", "MAKAM-IDARI", "uyari"),
-    ("DAVACI          :", "CEVABA CEVAP VEREN DAVACI :", "dava", "TARAF-SIFAT", "hata"),
+    ("DAVACI          :", "CEVABA CEVAP VEREN DAVACI :", "dava", "TARAF-SIFAT", "uyari"),
     ("DAVANIN KONUSU  : Zina sebebiyle boşanma davasıdır.",
      "DAVANIN KONUSU  : " + "Davalının uzun süredir devam eden sadakatsizliği ve evlilik birliğini sarsan "
      "davranışları nedeniyle, müvekkilin uğradığı zararlar ve tüm koşullar birlikte değerlendirildiğinde, "
@@ -73,17 +73,17 @@ BOZUK = [
      "boşanmalarına karar verilmesini, zira davalı açıkça haksızdır, vekil olarak talep ederim.",
      "dava", "SONUC-GEREKCE", "uyari"),
     ("vekil olarak talep ederim.", "talep ederiz.", "dava", "SONUC-EDERIZ", "uyari"),
-    ("vekil olarak talep ederim.", "saygılarımızla arz ve talep ederiz.", "dava", "SONUC-ARZ", "hata"),
+    ("vekil olarak talep ederim.", "saygılarımızla arz ve talep ederiz.", "dava", "SONUC-ARZ", "uyari"),
     ("vekil olarak talep ederim.", "rica ederim.", "dava", "SONUC-RICA", "uyari"),
     ("Komşu B bu konuda tanıklık etmeye hazırdır.",
-     "Davacının bizden başka bir talebi yoktur.", "dava", "KISISEL-ZAMIR", "hata"),
+     "Davacının bizden başka bir talebi yoktur.", "dava", "KISISEL-ZAMIR", "uyari"),
     ("Komşu B bu konuda tanıklık etmeye hazırdır.",
      "Bu durum bize de bildirilmiştir.", "dava", "KISISEL-ZAMIR", "uyari"),
     ("Komşu B bu konuda tanıklık etmeye hazırdır.",
      "Davalı vekili açıkça yalan söylemektedir.", "dava", "VEKIL-SALDIRI", "hata"),
     ("Komşu B bu konuda tanıklık etmeye hazırdır.",
      "Davalı ayyaşın tekidir.", "dava", "TCK128", "uyari"),
-    (">> Av. [VEKİL AD SOYAD]", ">> AV. [VEKİL AD SOYAD]", "dava", "UNVAN", "hata"),
+    (">> Av. [VEKİL AD SOYAD]", ">> AV. [VEKİL AD SOYAD]", "dava", "UNVAN", "uyari"),
     ("Komşu B bu konuda tanıklık etmeye hazırdır.",
      "Yargıtay'ın yerleşik içtihatları da bu yöndedir.", "dava", "KAYNAKSIZ-ICTIHAT", "hata"),
     ("Komşu B bu konuda tanıklık etmeye hazırdır.",
@@ -312,7 +312,7 @@ def test_arz_ve_talep_iktisadi_anlamda_serbest():
                           "Kira bedeli bölgedeki arz ve talep durumuna uygundur.")
     assert not any(k == "SONUC-ARZ" for k, _ in kurallar(metin))
     for kalip in ("arz ederim.", "arz ve talep ederiz.", "arz olunur.", "arzederim."):
-        assert ("SONUC-ARZ", "hata") in kurallar(ALTIN.replace("vekil olarak talep ederim.", kalip))
+        assert ("SONUC-ARZ", "uyari") in kurallar(ALTIN.replace("vekil olarak talep ederim.", kalip))
 
 
 def test_alinti_satirlari_hata_vermez():
@@ -327,7 +327,7 @@ def test_alinti_satirlari_hata_vermez():
 ])
 def test_itiraz_eden_sifati(etiket, hatali):
     metin = f"# İSTANBUL 3. SULH CEZA HAKİMLİĞİNE\n\n{etiket} : [A]\n"
-    assert (("TARAF-SIFAT", "hata") in kurallar(metin, "ceza")) is hatali
+    assert (("TARAF-SIFAT", "uyari") in kurallar(metin, "ceza")) is hatali
 
 
 def test_kaydet_noktali_ad_klasor_ve_uzerine_yazmama(tmp_path):
@@ -420,3 +420,43 @@ def test_romen_sablon_denetimi():
     eksik = ROMEN.replace("## AÇIKLAMALAR\n", "")
     assert any(b["kural"] == "BOLUM-EKSIK" and "AÇIKLAMALAR" in b["alinti"]
                for b in dilekce.denetle(eksik, "dava")["bulgular"])
+
+
+# --- Gevşetilmiş seviyeler ve yapay zekâ kalıpları ----------------------------------------
+
+def test_uslup_kurallari_teslimi_engellemez():
+    metin = (ALTIN.replace("# İSTANBUL ASLİYE HUKUK MAHKEMESİNE", "# İSTANBUL NÖBETÇİ ASLİYE HUKUK MAHKEMESİ'NE")
+             .replace("vekil olarak talep ederim.", "arz ve talep ederim."))
+    r = dilekce.denetle(metin, "dava")
+    assert r["ozet"]["hata"] == 0 and r["gecti"] is True
+    assert {"MAKAM-NOBETCI", "MAKAM-KESME", "SONUC-ARZ"} <= {b["kural"] for b in r["bulgular"]}
+
+
+@pytest.mark.parametrize("cumle", [
+    "Önemle belirtmek gerekir ki davalı ödeme yapmamıştır.",
+    "Unutulmamalıdır ki sözleşme yazılıdır.",
+    "Bu husus kritik bir öneme sahiptir.",
+    "Davalının kusuru açıkça ortadadır.",
+    "Kuşkusuz davalı süreyi kaçırmıştır.",
+    "Davalı sadece ödemeyi geciktirmemiş, aynı zamanda teminatı da iade etmemiştir.",
+    "Sonuç olarak davalı borçludur.",
+    "Peki davalı neden ödeme yapmamıştır?",
+])
+def test_yz_kalip_yakalanir(cumle):
+    metin = ALTIN.replace("Komşu B bu konuda tanıklık etmeye hazırdır.", cumle)
+    assert ("YZ-KALIP", "uyari") in kurallar(metin)
+
+
+def test_yz_kalip_alintida_ve_hukuki_baglacta_sessiz():
+    metin = ALTIN.replace("Komşu B bu konuda tanıklık etmeye hazırdır.",
+                          "Nitekim komşu B de aynı olayı görmüştür. Kaldı ki bu itibarla ödeme yapılmamıştır.")
+    assert not any(k.startswith("YZ-") for k, _ in kurallar(metin))
+    alinti = ALTIN.replace("DELİLLER ", '> "Şüphesiz bu husus kritik bir öneme sahiptir."\n\nDELİLLER ', 1)
+    assert not any(k == "YZ-KALIP" for k, _ in kurallar(alinti))
+
+
+def test_yz_baglac_ve_tire_yogunlugu():
+    ek = "Bu bağlamda ödeme yapılmamıştır. Öte yandan ihtar da cevapsız kalmıştır. Bu çerçevede faiz işlemiştir."
+    assert ("YZ-BAGLAC", "uyari") in kurallar(ALTIN.replace("Komşu B bu konuda tanıklık etmeye hazırdır.", ek))
+    tire = "Davalı — ihtara rağmen — ödeme yapmamıştır."
+    assert ("YZ-TIRE", "uyari") in kurallar(ALTIN.replace("Komşu B bu konuda tanıklık etmeye hazırdır.", tire))

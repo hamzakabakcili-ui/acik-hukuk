@@ -6,7 +6,7 @@ Dilekçe aslında bir alıntılar bütünüdür: avukatın kendi sözü dışın
 - Künye, `ictihat_ara` / `karar_getir` çıktısındaki **`atif` dizesiyle aynen** yazılır. Elle biçimlendirilmez.
 - Cümle içinde: "Nitekim Yargıtay 3. Hukuk Dairesinin `<atif>` sayılı kararında da belirtildiği üzere …"
 - **Kaynaksız iddia yazılmaz.** "Yargıtay'ın yerleşik içtihatları bu yöndedir" deyip tek künye vermemek ciddiye
-  alınmaz. Denetleyici, künyesi yakında olmayan bu tür ifadeleri hata olarak işaretler.
+  alınmaz. Denetleyici, künyesi yakında olmayan bu tür ifadeleri hata olarak işaretler (hata düzeyinde kalan üç kuraldan biridir).
 - Lehe karar konur. Aleyhe güncel bir karar varsa kullanıcıya sohbette bildirilir.
 
 ## Doğrudan alıntı

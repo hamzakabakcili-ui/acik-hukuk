@@ -44,6 +44,10 @@ Vekil, vekâlet verenin işini görür. Uyuşmazlığın tarafı avukat değildi
   kendisi). Kalın, italik ve altı çizili birlikte kullanılmaz. Metin içinde 12 puntodan büyük yazılmaz.
 - "Çok şey vurgularsanız hiçbir şey vurgulamış olmazsınız."
 
+## Yapay zekâ kalıpları (YZ-KALIP, YZ-BAGLAC, YZ-TIRE)
+Dolgu girişler, soyut önem vurguları, retorik sorular, art arda kalıp bağlaçlar ve uzun tire. Liste ve
+yerlerine yazılacaklar: `dil.md`.
+
 ## Yazım
 "de/da" ve "ki" bağlaçlarının yazımı, büyük harf ve noktalama TDK kurallarına uygun olmalıdır. Bu hatalar
 dilekçenin ciddiyetini zedeler.
