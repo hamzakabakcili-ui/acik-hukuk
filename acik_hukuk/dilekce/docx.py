@@ -57,13 +57,14 @@ def _paragraf(p: model.Paragraf) -> str:
 def document_xml(belge: Belge) -> str:
     govde = "".join(_paragraf(p) for p in belge.paragraflar)
     bolum = (
-        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+        '<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/>'
         f'<w:pgMar w:top="{_twip(model.KENAR_UST)}" w:right="{_twip(model.KENAR_SAG)}" '
         f'w:bottom="{_twip(model.KENAR_ALT)}" w:left="{_twip(model.KENAR_SOL)}" '
         'w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>'
     )
     return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
             f"<w:body>{govde}{bolum}</w:body></w:document>")
 
 
@@ -89,6 +90,8 @@ _TURLER = (
     'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
     '<Override PartName="/word/styles.xml" '
     'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+    '<Override PartName="/word/footer1.xml" '
+    'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>'
     '<Override PartName="/docProps/core.xml" '
     'ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
     '</Types>'
@@ -107,7 +110,22 @@ _BELGE_ILISKI = (
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
     'relationships/styles" Target="styles.xml"/>'
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+    'relationships/footer" Target="footer1.xml"/>'
     '</Relationships>'
+)
+
+
+_ALTBILGI = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>'
+    '<w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>'
+    '<w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'
+    '<w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r>'
+    '<w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>1</w:t></w:r>'
+    '<w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>'
+    '</w:p></w:ftr>'
 )
 
 
@@ -131,5 +149,6 @@ def yaz(belge: Belge, yol: Path) -> Path:
         z.writestr("word/document.xml", document_xml(belge))
         z.writestr("word/styles.xml", _STILLER)
         z.writestr("word/_rels/document.xml.rels", _BELGE_ILISKI)
+        z.writestr("word/footer1.xml", _ALTBILGI)
         z.writestr("docProps/core.xml", _cekirdek())
     return yol

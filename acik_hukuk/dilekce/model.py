@@ -2,6 +2,8 @@
 
 İşaretleme (skill'de anlatılır):
     # İSTANBUL ASLİYE HUKUK MAHKEMESİNE     makam başlığı (ortalı, kalın, 14 punto); birden çok satır olabilir
+    ## AÇIKLAMALAR                           bölüm başlığı (ortalı, kalın, 12 punto)
+    ### I. Sözleşme ve Edimler               Romen rakamlı ara başlık (sola yaslı, kalın)
     DAVACI          : [DAVACI]               etiketli satır (etiket BÜYÜK HARF, ardından iki nokta)
                       [ADRES]                girintili satır = önceki etiketin değer sütununda devam
     1. Metin...                              numaralı paragraf (vakıalar)
@@ -35,6 +37,7 @@ _KALIN_BUYUK_HARF = 8.7         # TNR 12 kalın büyük harfin ortalama genişli
 NUMARA_GIRINTI = 0.75 * CM
 ALINTI_GIRINTI = 1.0 * CM
 SAG_BLOK_SOL = 9.0 * CM         # imza/tarih bloğunun başladığı yer
+BOLUM_ONCE = 12.0               # "## AÇIKLAMALAR" ve "### I. …" başlıklarından önceki boşluk
 
 # hizalama kodları (UDF ile aynı): 0 sol, 1 orta, 2 sağ, 3 iki yana
 SOL, ORTA, SAG, IKI_YANA = 0, 1, 2, 3
@@ -49,7 +52,7 @@ class Parca:
 
 @dataclass
 class Paragraf:
-    tur: str                      # baslik | etiket | devam | numarali | ic | govde | alinti | sag
+    tur: str                      # baslik | bolum | altbaslik | etiket | devam | numarali | ic | govde | alinti | sag
     parcalar: list[Parca] = field(default_factory=list)
     hizalama: int = IKI_YANA
     sol_girinti: float = 0.0
@@ -121,6 +124,16 @@ def _bos_bolum_etiketi(paragraflar: list[Paragraf]) -> bool:
     return False
 
 
+def _ust_madde_var(paragraflar: list[Paragraf]) -> bool:
+    """Son başlık/etiket/gövdeden beri rakamla numaralanmış bir vakıa var mı?"""
+    for p in reversed(paragraflar):
+        if p.tur == "numarali" and p.parcalar[0].metin[:1].isdigit():
+            return True
+        if p.tur not in ("numarali", "ic"):
+            return False
+    return False
+
+
 def ayristir(metin: str) -> Belge:
     satirlar = metin.replace("\r\n", "\n").replace("\r", "\n").replace("\t", "    ").split("\n")
     paragraflar: list[Paragraf] = []
@@ -131,6 +144,20 @@ def ayristir(metin: str) -> Belge:
         yalin = satir.strip()
 
         if not yalin:
+            acik = None
+            continue
+
+        if yalin.startswith("### "):
+            paragraflar.append(Paragraf(
+                "altbaslik", [Parca(pc.metin, kalin=True, italik=pc.italik) for pc in satir_ici(yalin[4:].strip())],
+                hizalama=SOL, once=BOLUM_ONCE, sonra=PARAGRAF_SONRASI, kaynak_satir=no))
+            acik = None
+            continue
+
+        if yalin.startswith("## "):
+            paragraflar.append(Paragraf(
+                "bolum", [Parca(yalin[3:].strip(), kalin=True)], hizalama=ORTA, once=BOLUM_ONCE,
+                sonra=PARAGRAF_SONRASI, kaynak_satir=no))
             acik = None
             continue
 
@@ -183,16 +210,19 @@ def ayristir(metin: str) -> Belge:
 
         if girintili and paragraflar and paragraflar[-1].tur in ("numarali", "ic"):
             # numaralı vakıanın altındaki girintili satır: aynı vakıanın yeni paragrafı
-            acik = Paragraf("ic", satir_ici(yalin), sol_girinti=NUMARA_GIRINTI, kaynak_satir=no)
+            acik = Paragraf("ic", satir_ici(yalin), sol_girinti=paragraflar[-1].sol_girinti, kaynak_satir=no)
             paragraflar.append(acik)
             continue
 
         m_no = NUMARA_RE.match(yalin)
         if m_no:
             isaret = m_no.group("no")
-            acik = Paragraf("numarali", [Parca(isaret + "\t")] + satir_ici(m_no.group("metin")),
-                            sol_girinti=NUMARA_GIRINTI, ilk_satir=-NUMARA_GIRINTI,
-                            sekmeler=(NUMARA_GIRINTI,), kaynak_satir=no)
+            rakam = isaret[0].isdigit()
+            # a) b) ya da "-" maddesi, numaralı bir vakıanın altındaysa bir kademe içeri girer
+            sol = NUMARA_GIRINTI * (1 if rakam or not _ust_madde_var(paragraflar) else 2)
+            acik = Paragraf("numarali", [Parca(isaret + "\t", kalin=rakam)] + satir_ici(m_no.group("metin")),
+                            sol_girinti=sol, ilk_satir=-NUMARA_GIRINTI,
+                            sekmeler=(sol,), kaynak_satir=no)
             paragraflar.append(acik)
             continue
 

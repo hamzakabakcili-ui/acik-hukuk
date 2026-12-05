@@ -76,6 +76,14 @@ BOLUMLER = {
                   "itiraz eden", "talep eden", "tutuklu", "hukumlu"),
     "ihtar_eden": ("ihtar eden", "keside eden", "kesideci", "ihtarname keside eden"),
     "muhatap": ("muhatap", "muhataplar", "ihtar edilen", "muhatap (ihtar edilen)"),
+    "deger": ("dava degeri", "harca esas deger", "deger"),
+    "celp": ("celbi talep edilen belgeler", "celbi istenen belgeler", "celbi gereken belgeler",
+             "getirtilecek belgeler", "celp talebi"),
+    "bilirkisi": ("delil tespiti", "bilirkisi incelemesi talebi", "kesif ve bilirkisi incelemesi talebi",
+                  "delil tespiti / bilirkisi incelemesi talebi", "kesif talebi"),
+    "tedbir": ("ihtiyati tedbir talebi", "ihtiyati tedbir talebimiz", "ivedi ihtiyati tedbir talebi",
+               "ivedi ihtiyati tedbir talebimiz", "tedbir talebi", "yurutmenin durdurulmasi talebi",
+               "ihtiyati haciz talebi"),
 }
 
 # (zorunlu bölümler, seviye) — HMK 119/129/342/364, İYUK 3; diğerleri Tekin'in şablonu
@@ -169,6 +177,13 @@ def _bolumle(satirlar: list[str]) -> tuple[list[_Bolum], list[tuple[int, str]], 
     gecerli: _Bolum | None = None
     for no, ham in enumerate(satirlar, start=1):
         s = ham.strip()
+        if s.startswith("### "):           # Romen rakamlı ara başlık: bölümü bölmez
+            continue
+        if s.startswith("## "):            # ortalı bölüm başlığı ("## AÇIKLAMALAR")
+            baslik = s[3:].strip().rstrip(":").strip()
+            gecerli = _Bolum(_anahtar(baslik), baslik, no, "")
+            bolumler.append(gecerli)
+            continue
         if s.startswith("# ") or s == "#":
             basliklar.append((no, s[1:].strip()))
             gecerli = None
@@ -431,6 +446,7 @@ def denetle(metin: str, tur: str = "dava") -> dict:
         s = satir.strip()
         if not s or s.startswith("#") or etiket_mi(s) or s.startswith(">>"):
             continue
+        s = _YER_TUTUCU.sub(" ", s)          # [DAVACI AD SOYAD] gibi yer tutucular sayılmaz
         buyuk = _BUYUK_KELIME.findall(s)
         kelime = re.findall(r"\b\w{2,}\b", s)
         if len(buyuk) >= 5 and len(buyuk) >= 0.6 * max(len(kelime), 1):

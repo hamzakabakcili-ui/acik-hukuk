@@ -100,7 +100,8 @@ teslim eder → `dilekce_kaydet` ile dosyaya yazar.
   gibi kişiselleştirme; karşı vekile saldırı ve TCK m.128; künyesiz "yerleşik içtihat"; gereksiz kelime;
   aşırı vurgu ve büyük harf. Her bulgu satır numarası, alıntı ve düzeltme önerisiyle döner.
 - **Biçim (`dilekce_kaydet`):** Times New Roman 12 (başlık 14), 1,5 satır aralığı, kenarlar 2,5 cm
-  (sol 3,5 cm), iki nokta hizalı etiketler. Dosyalar varsayılan olarak `Belgeler/Dilekceler/` klasörüne
+  (sol 3,5 cm), iki nokta hizalı etiketler, ortalı bölüm başlıkları (`## AÇIKLAMALAR`), Romen rakamlı ara
+  başlıklar (`### I.`), kalın vakıa numaraları ve alt ortada sayfa numarası. Dosyalar varsayılan olarak `Belgeler/Dilekceler/` klasörüne
   yazılır. UDF dosyası UYAP Doküman Editörü'nde açılıp gerçek bilgilerle tamamlanır ve e-imzayla
   imzalanır; araç imza atmaz.
 - **Örnek:** "Bu olaya göre kiracı vekili olarak cevap dilekçesi yaz, UDF olarak kaydet: …"
