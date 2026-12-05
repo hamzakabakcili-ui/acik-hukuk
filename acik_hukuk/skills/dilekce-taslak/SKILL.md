@@ -1,56 +1,138 @@
 ---
 name: dilekce-taslak
-description: Türk usul hukukuna uygun dilekçe taslağı (dava, cevap, istinaf, temyiz, itiraz, ihtarname vb.) hazırlar; yalnızca acik-hukuk araçlarıyla doğrulanmış içtihat ve mevzuatı kullanır. Kullanıcı dilekçe, dava dilekçesi, cevap dilekçesi, istinaf/temyiz dilekçesi, itiraz veya ihtarname yazılmasını istediğinde kullan.
+description: Türk usul hukukuna ve Av. Ufuk Tekin'in "dilekçenin anatomisi" yöntemine uygun dilekçe (dava, cevap, cevaba cevap, istinaf, temyiz, beyan/itiraz, idari dava, ceza, ihtarname) yazar; dilekce_denetle ile denetler, dilekce_kaydet ile UYAP (.udf) ve/veya Word (.docx) olarak kaydeder. Yalnızca acik-hukuk araçlarıyla doğrulanmış içtihat ve mevzuatı kullanır. Kullanıcı dilekçe, dava/cevap/istinaf/temyiz dilekçesi, itiraz, beyan, şikâyet ya da ihtarname yazılmasını, düzeltilmesini veya denetlenmesini istediğinde kullan.
 ---
 
-# Dilekçe taslağı
+# Dilekçe yazımı
+
+İyi dilekçe, müvekkilin talebini muhatabına **eksiksiz ve en az yorarak** aktaran, hâkimin en büyük dikkatle
+okuduğu metindir. Sonucu kazanan dilekçe değildir. "Uzun dilekçe yoktur, **uzatılmış** dilekçe vardır."
 
 ## Kesin kurallar
-1. **Doğrulanmamış atıf yok.** Dilekçeye girecek her karar `ictihat_ara` + `karar_getir` ile bulunmuş ve okunmuş olmalı (alıntı yapılacak kararlar için `odak` değil **tam metin**); her madde `madde_getir` ile çekilmiş olmalı. Araştırma yoksa önce `hukuki-arastirma` skill'inin akışını uygula (görevli daireyi bul, `siralama="yeni"` ile güncel karar ekle).
-   - Alıntılar karar metninden **kelimesi kelimesine** kopyalanır; kısaltırken "(…)" kullan, anlamı değiştirme.
-   - Lehe kararların yanında aleyhe güncel karar varsa dilekçeye koymasan da kullanıcıya sohbette bildir.
-2. Künye araç çıktısındaki `atif` dizesiyle **aynen** yazılır.
-3. Olay bilgisi eksikse **uydurma**; `[…]` yer tutucu bırak ve sonda "Eksik bilgiler" listesi ver.
-4. **Gizlilik:** kişisel verileri maskeli tut (`[DAVACI]`, `[TCKN]`, `[ADRES]`). Kullanıcı gerçek bilgileri dilekçeye kendisi, yerelde ekler.
-5. Taslak avukat kontrolü içindir. Bunu sohbette söyle; dilekçe metnine "taslaktır" notu yazma.
-6. Araçla doğrulanmamış yan bilgi (kanun değişikliği tarihi, İBK numarası vb.) dilekçeye girmez.
+1. **Doğrulanmamış atıf yok.** Her karar `ictihat_ara` + `karar_getir` ile bulunmuş ve okunmuş, her madde
+   `madde_getir` ile çekilmiş olmalı. Künye araç çıktısındaki `atif` dizesiyle **aynen** yazılır. Alıntı karar
+   metninden kelimesi kelimesine alınır, kısaltma "(…)" ile gösterilir. Araştırma yoksa önce `hukuki-arastirma`
+   akışını uygula. Kaynağı gösterilmeyen "yerleşik içtihat" iddiası yazılmaz.
+2. **Uydurma yok.** Olay bilgisi eksikse `[…]` yer tutucu bırak ve teslimde "Eksik bilgiler" listesi ver.
+3. **Gizlilik.** Kişisel veriler maskeli kalır (`[DAVACI AD SOYAD]`, `[TCKN]`, `[ADRES]`). Gerçek bilgileri avukat
+   kendi bilgisayarında, UYAP editöründe ekler.
+4. Dilekçe metnine "taslaktır" notu yazılmaz. Avukat kontrolü gerektiği sohbette söylenir.
+5. **Süre** varsa (cevap, istinaf, temyiz, itiraz, idari dava) ilgili madde `madde_getir` ile doğrulanır ve
+   teslimde kullanıcıya hatırlatılır.
+6. Teslimden önce `dilekce_denetle` **hata: 0** vermelidir.
 
-## Önce sor (eksikse, tek mesajda)
-- Dilekçe türü ve mahkeme (ör. "İstanbul Anadolu … Asliye Hukuk Mahkemesi")
-- Taraflar (rolleriyle, maskeli), dosya no (varsa, maskeli)
-- Olaylar kısaca, talep (ve dava değeri/harç bilgisi), süre kritik mi (istinaf 2 hafta vb.)
+## Akış
 
-## Yapı (HMK m.119'daki unsurları karşıla)
+### 1. Bilgi topla (eksikse tek mesajda sor)
+Dilekçe türü ve makam · taraflar ve sıfatları (maskeli) · dosya no ve karar bilgisi (kanun yolunda) ·
+olaylar ve tarihleri · eldeki deliller · talep (ve dava değeri) · tebliğ/öğrenme tarihi (süre için).
+Dilekçe ilk görüşmeyle başlar. Talebe hizmet etmeyen bilgiyi isteme, gereken bilgiyi eksik bırakma.
+
+### 2. Planla — dilekçeden önce tablo
+Her vakıa için tek satır. Delili veya normu olmayan satır ya düşer ya da kullanıcıya sorulur:
+
+| # | Vakıa (kısa) | Delil | Norm (madde) | Yargı → Talep |
+|---|---|---|---|---|
+
+Bu tabloyu kullanıcıya göster. Ardından yapısal tekniği seç: varsayılan **ters piramit** (en vurucu vakıa
+başta); süreç anlatımında kronolojik; çok başlıklı uyuşmazlıkta olgusal gruplama. Ayrıntı:
+`references/anlatim.md`.
+
+### 3. Araştır
+Tablodaki her norm için `madde_getir`, gerekiyorsa her vakıa grubu için `ictihat_ara` → `karar_getir`
+(alıntı yapılacaksa tam metin). Görevli daireyi ve güncel kararı `hukuki-arastirma`'daki gibi bul. Aleyhe güncel
+karar çıkarsa dilekçeye koymasan da kullanıcıya bildir.
+
+### 4. Yaz — işaretleme dili
+Metni aşağıdaki sade işaretlemeyle yaz. `dilekce_kaydet` bunu UDF ve DOCX biçimine çevirir; biçimi elle verme.
+
 ```
-<MAHKEME ADI>'NA                         (ortalı, büyük harf)
+# İSTANBUL ASLİYE HUKUK MAHKEMESİNE        ← makam (ortalı, kalın, 14 punto); birden çok satır olabilir
 
-DOSYA NO        : (varsa)
-DAVACI          : [DAVACI] — [TCKN] — [ADRES]
-VEKİLİ          : Av. [AD SOYAD] — [ADRES]
-DAVALI          : [DAVALI] — [ADRES]
-KONU            : (tek cümle, talep sonucunu özetler)
-DAVA DEĞERİ     : (gerekiyorsa)
+DOSYA NO        : [ESAS NO]                ← ETİKET : değer (etiket tümü BÜYÜK HARF)
+DAVACI          : [DAVACI AD SOYAD] (TCKN: [TCKN])
+                  [ADRES]                  ← girintili satır = değer sütununda devam
+DAVANIN KONUSU  : … davasıdır.
 
 AÇIKLAMALAR     :
-1. … (numaralı, kronolojik, her paragraf tek olgu)
-2. …
 
-HUKUKİ NEDENLER : TBK m.…, HMK m.…, ilgili mevzuat
-HUKUKİ DELİLLER : Tanık, bilirkişi, keşif, … sayılı dosya, her türlü yasal delil
-SONUÇ VE İSTEM  : Yukarıda açıklanan nedenlerle; 1) … 2) Yargılama giderleri ve
-                  vekâlet ücretinin karşı tarafa yükletilmesine karar verilmesini
-                  saygılarımızla vekâleten arz ve talep ederiz. [TARİH]
+Taraflar … tarihinden beri evlidir.        ← düz paragraf (veriler)
 
-                                                        Davacı Vekili
-                                                        Av. [AD SOYAD]
-EKLER: 1- Vekâletname 2- …
+1. **Vurucu ilk cümle.** Vakıa…            ← numaralı vakıa
+   Delil… (EK-1). Norm (TMK m.…). Yargı.   ← girintili satır = aynı vakıanın yeni paragrafı
+
+> "Karardan aynen alıntı…"                 ← blok alıntı (iki yandan girintili)
+
+SONUÇ VE İSTEM  : … karar verilmesini vekil olarak talep ederim.
+
+>> [TARİH]                                 ← sağ blok (tarih, imza)
+>> Saygılarımla,
+>> Davacı [AD SOYAD] Vekili
+>> Av. [VEKİL AD SOYAD]
+
+EKLER:
+EK-1: … (1 sayfa)
 ```
-- İçtihatlar AÇIKLAMALAR içinde, ilgili olgunun hemen ardından: *"Nitekim Yargıtay 3. HD, E.…, K.…, T.… sayılı kararında; "…kısa alıntı…" şeklinde hüküm kurulmuştur."*
-- Cevap/istinaf/temyiz dilekçelerinde yapıyı türüne uyarla (ör. istinafta "İSTİNAF NEDENLERİ", "İLK DERECE KARARININ KALDIRILMASI İSTEMİ").
-- Dil: resmî, kısa cümleli, "arz ederiz" üslubu; abartılı sıfatlardan kaçın.
+- `**kalın**`, `*italik*`: yalnızca gerçekten kritik **kısa** ifadelerde kullanılır. Metin içinde büyük harfle
+  paragraf yazılmaz.
+- Boş satır paragrafı bitirir. Uzun bir satırı bölmek gerekmez.
 
-## Teslim
-1. Dilekçe metni (Markdown, kopyalanabilir).
-2. **Kullanılan kaynaklar** tablosu: atıf · kaynak linki · dilekçedeki yeri.
-3. **Eksik bilgiler** ve **avukatın kontrol etmesi gerekenler** (süre, harç, görevli/yetkili mahkeme, arabuluculuk dava şartı vb.).
-4. Kullanıcı isterse dosya olarak kaydet (`.docx` ya da `.md`); UYAP'a yüklemek için Word'den UDF'ye çevrilebilir.
+Bölüm bölüm kurallar `references/bolumler.md`'de, türe özgü şablonlar `references/turler/` klasöründedir.
+Yazmadan önce türün dosyasını oku:
+
+| Tür | Dosya | `tur` |
+|---|---|---|
+| Dava dilekçesi | `turler/dava.md` | `dava` |
+| Cevap dilekçesi | `turler/cevap.md` | `cevap` |
+| Cevaba cevap / ikinci cevap | `turler/cevaba-cevap.md` | `cevaba_cevap` |
+| İstinaf | `turler/istinaf.md` | `istinaf` |
+| Temyiz | `turler/temyiz.md` | `temyiz` |
+| Bilirkişi raporuna itiraz, ara karar, beyan, ıslah | `turler/beyan-itiraz.md` | `beyan` / `itiraz` |
+| İdari dava (iptal, tam yargı, vergi) | `turler/idari-dava.md` | `idari_dava` |
+| Ceza: şikâyet, itiraz, savunma | `turler/ceza.md` | `ceza` |
+| İhtarname | `turler/ihtarname.md` | `ihtarname` |
+
+Kapsam dışı (istenirse genel kurallarla yaz, `tur="diger"`): icra takibi, arabuluculuk başvurusu, AYM bireysel
+başvuru formu.
+
+### 5. Denetle — `dilekce_denetle(metin, tur)`
+- `hata` bulguları düzeltilmeden teslim edilmez. `uyari` bulgularını ya düzelt ya da gerekçesini kullanıcıya söyle.
+- Düzelt ve yeniden denetle, en çok 3 tur. Kural kodlarının açıklaması `references/uslup.md` ve
+  `references/bolumler.md`'dedir.
+- Denetleyici biçimsel kuralları yakalar. Hukuki doğruluğu denetlemez. Bu sende kalır.
+
+### 6. Öz-okuma (denetleyicinin göremediği)
+- Her vakıada **Vakıa → Delil → Norm → Yargı** zinciri tam mı? İspatlanamayan vakıa çıkarıldı mı?
+- Sonuç ve istem, hâkimin hüküm fıkrasına **aynen** alabileceği kadar net mi? İçinde gerekçe veya masraf/vekâlet
+  ücreti kalıbı var mı?
+- Gereksiz alıntı, gereksiz vakıa, gereksiz kelime var mı? ("Dilekçeye net yararı olmayan her şeyin net zararı
+  vardır.")
+- Üslup: kişiselleştirme ("bizden", "mallarımız"), karşı vekile saldırı, uyuşmazlıkla bağlantısız isnat (TCK
+  m.128)?
+- Künyeler `atif` ile birebir mi? Alıntılar aynen mi?
+
+### 7. Teslim
+1. **Dilekçe metni** (işaretlemeli, kopyalanabilir).
+2. **Kullanılan kaynaklar** tablosu: atıf · kaynak linki · dilekçedeki yeri (vakıa no).
+3. **Eksik bilgiler**: yer tutucuların listesi.
+4. **Avukatın kontrol listesi:** süre (madde ve son gün hesabı için tebliğ tarihi), harç ve dava değeri,
+   görevli/yetkili mahkeme, dava şartları (arabuluculuk vb.), vekâletname eki, aleyhe içtihat.
+5. **Dosya:** `dilekce_kaydet(metin, dosya_yolu, bicim)`. Biçim kullanıcı istemezse `"ikisi"`, UYAP'a yüklenecekse
+   `"udf"`, karşı tarafa veya müvekkile gönderilecekse `"docx"`. Dönen dosya yollarını ver. UDF, UYAP Doküman
+   Editörü'nde açılıp gerçek bilgilerle tamamlanır ve e-imzayla imzalanır. Araç imza atmaz.
+6. Öneri: "Mümkünse bir gün bekletip yüksek sesle okuyun; önemli dilekçede bir meslektaşa okutun."
+
+## Var olan bir dilekçeyi düzeltme veya denetleme
+Kullanıcının metnini işaretlemeye çevir (başlık `# `, etiketler `ETİKET : `, vakıalar `1. `, imza `>> `).
+Ardından `dilekce_denetle` çalıştır, bulguları satır numarasıyla ve önerilen düzeltmeyle göster. Kullanıcı
+isterse düzeltilmiş metni yaz ve kaydet. Dilekçedeki gerçek kişisel verileri ilk mesajda maskele.
+
+## Referanslar
+- `references/bolumler.md`: 9 bölüm (makam, taraflar, konu, açıklamalar, deliller, hukuki sebepler, sonuç,
+  imza, ekler), doğru/yanlış örneklerle
+- `references/anlatim.md`: yapısal teknikler, anlatım teknikleri, tasım (altlama) ve vakıa zinciri
+- `references/uslup.md`: gereksiz kelime listesi, kişiselleştirme, meslektaşa saygı, TCK m.128, vurgu
+- `references/atif-alinti.md`: künye, doğrudan ve dolaylı alıntı, dipnot, dilekçe ve rapora atıf biçimleri
+- `references/bicim.md`: tipografi ve UDF/DOCX çıktısı
+
+Kaynak: Av. Ufuk Tekin, "Dilekçe Yazım Teknikleri", TBB Eğitim Merkezi (TBB TV), ve *Bir Dilekçenin Anatomisi*.
