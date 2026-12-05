@@ -17,7 +17,7 @@ from turk_hukuku_ictihat import ortak as ictihat_ortak
 from turk_hukuku_ictihat.ortak import karar_onbellegi
 from turk_hukuku_mevzuat import mevzuat, registry
 
-from . import REPO_URL, __version__, bedesten, mevzuat_ek
+from . import REPO_URL, __version__, bedesten, dilekce, mevzuat_ek
 
 # Kaynak sitelere kendimizi dürüstçe tanıtalım (çatal olduğumuz için kendi adımızla).
 ictihat_ortak.USER_AGENT = f"acik-hukuk/{__version__} (+{REPO_URL})"
@@ -34,7 +34,9 @@ mcp = FastMCP(
         "skill'i varsa onu izle): madde_getir ile mevzuat → ictihat_ara ile geniş arama (çok "
         "sözcüklü terimi tırnakla: \"işe iade\") → sonuçlarda sık geçen daireyle daire=... ve "
         "siralama=\"yeni\" ile güncel arama → karar_getir(odak=...) ile ilgili paragrafları oku → "
-        "künyeli, kaynak linkli not. Doğrulanmamış yan bilgiyi (doğrulanmadı) diye işaretle."
+        "künyeli, kaynak linkli not. Doğrulanmamış yan bilgiyi (doğrulanmadı) diye işaretle. "
+        "Dilekçe yazarken dilekce-taslak skill'ini izle; taslağı dilekce_denetle ile hatasız "
+        "geçir, dilekce_kaydet ile .udf (UYAP) ve/veya .docx olarak kaydet."
     ),
 )
 
@@ -270,6 +272,39 @@ async def kanun_metni_getir(kanun: str, parca: int = 1) -> dict:
 def bilinen_kanunlar() -> list[dict]:
     """Yaygın kanunların kısaltma/numara/kimlik dizini (kayıtta olmayanlar da numarayla çağrılabilir)."""
     return registry.liste()
+
+
+# --- Dilekçe -----------------------------------------------------------------
+
+@mcp.tool()
+def dilekce_denetle(metin: str, tur: str = "dava") -> dict:
+    """Dilekçe taslağını usul ve yazım kurallarına göre denetler (metni değiştirmez).
+
+    Kullanım: dilekce-taslak skill'indeki işaretlemeyle yazılmış metni ver; `hata`ları düzelt,
+    `uyari`ları değerlendir, tekrar çağır (en çok 3 tur). Bıraktığın uyarıları avukata bildir.
+    Denetlenenler: HMK 119/129/342/364 ve İYUK 3'e göre bölümler; makam başlığı ("Sayın",
+    "Nöbetçi", "Hakimliği", kesme); taraf sıfatı; konu; vakıa numarası; madde düzeyinde
+    dayanak; sonuç bölümü ("arz", gerekçe, masraf kalıbı); kişiselleştirme ("bizden");
+    meslektaşa saldırı; künyesiz "yerleşik içtihat"; gereksiz kelime; aşırı vurgu; "Av." unvanı.
+    tur: dava, cevap, cevaba_cevap, ikinci_cevap, istinaf, temyiz, istinafa_cevap, beyan,
+        itiraz, bilirkisi_itiraz, islah, idari_dava, ceza, sikayet, tutukluluga_itiraz,
+        ihtarname, diger.
+    """
+    return dilekce.denetle(metin, tur)
+
+
+@mcp.tool()
+def dilekce_kaydet(metin: str, dosya_yolu: str = "", bicim: str = "ikisi") -> dict:
+    """Dilekçeyi UYAP (.udf) ve/veya Word (.docx) dosyası olarak kaydeder.
+
+    Biçim: Times New Roman 12, başlık 14 kalın ortalı, 1,5 satır aralığı, kenarlar 2,5 cm,
+    sol 3,5 cm, iki yana yaslı; etiketli satırlar iki noktaya hizalı. Önce dilekce_denetle'den
+    hatasız geçir. bicim: "udf", "docx" ya da "ikisi" (varsayılan). dosya_yolu: tam yol
+    önerilir (uzantısız da olur); boş ya da göreli ise ~/Documents/Dilekceler altına yazılır.
+    Dosya adına kişisel veri koyma. Aynı adlı dosya varsa üzerine yazılmaz, "-2" eki verilir;
+    dönen `dosyalar` yolunu kullanıcıya bildir. UDF'yi kullanıcı UYAP editöründe açıp e-imzayla imzalar.
+    """
+    return dilekce.kaydet(metin, dosya_yolu or None, bicim)
 
 
 def calistir() -> None:

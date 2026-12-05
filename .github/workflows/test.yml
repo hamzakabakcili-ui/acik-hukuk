@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - name: Birim testleri (ağsız)
-        run: uv run --python 3.12 --with pytest --with . pytest -q tests/test_kurulum.py tests/test_birim.py
+        run: uv run --python 3.12 --with pytest --with . pytest -q tests/test_kurulum.py tests/test_birim.py tests/test_dilekce.py
 
   kurulum-windows:
     runs-on: windows-latest

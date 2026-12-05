@@ -43,6 +43,8 @@ def test_skiller_kopyalanir_ve_silinir(ev):
     yazilan = kurulum.skilleri_kopyala()
     assert (ev / ".agents/skills/hukuki-arastirma/SKILL.md").is_file()
     assert (ev / ".claude/skills/dilekce-taslak/SKILL.md").is_file()
+    assert (ev / ".claude/skills/dilekce-taslak/references/turler/istinaf.md").is_file()
+    assert (ev / ".agents/skills/dilekce-taslak/references/bolumler.md").is_file()
     assert len(yazilan) == 2 * len(kurulum.skill_adlari())
     kurulum.skilleri_sil()
     assert not (ev / ".agents/skills/hukuki-arastirma").exists()

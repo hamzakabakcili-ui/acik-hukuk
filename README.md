@@ -7,7 +7,9 @@ Codex'e (ve Claude'a) **Türk içtihatı ve mevzuatı** araması kazandıran üc
 - **Filtreler:** daire ("3 HD", "HGK", "İDDK", "İstanbul BAM 16. HD"), karar tarihi aralığı, en yeni önce sıralama
 - **Mevzuat:** mevzuat.gov.tr'deki güncel metinler, madde madde: kanunlar, yönetmelikler, tebliğler,
   Cumhurbaşkanlığı kararnameleri/yönetmelikleri/genelgeleri, KHK'ler, tüzükler
-- **Skill'ler:** `hukuki-arastirma` (künyesi doğrulanmış araştırma notu), `dilekce-taslak`
+- **Skill'ler:** `hukuki-arastirma` (künyesi doğrulanmış araştırma notu), `dilekce-taslak` (dilekçe yazımı)
+- **Dilekçe:** Av. Ufuk Tekin'in "dilekçenin anatomisi" yöntemine göre yazar, 30'a yakın kuralla denetler,
+  **UYAP (.udf)** ve/veya **Word (.docx)** olarak kaydeder
 
 Kararlar ve maddeler **resmî kaynaktan** çekilir; yapay zekânın karar numarası uydurmaması için
 künye her zaman araç çıktısından alınır. Her şey sizin bilgisayarınızda çalışır, ek ücret yoktur
@@ -83,6 +85,27 @@ bölümünde `acik-hukuk` görünmelidir.
 - "İş Sağlığı ve Güvenliği Risk Değerlendirmesi Yönetmeliği'nin 4. maddesini getir."
 - "İstanbul BAM 16. HD'nin kira tespitinde hakkaniyet indirimi kararlarına bak."
 
+## Dilekçe yazımı
+
+`dilekce-taslak` skill'i dilekçeyi şu sırayla hazırlar: eksik bilgileri sorar → her vakıa için
+**Vakıa · Delil · Norm · Talep** tablosu çıkarır → içtihat ve mevzuatı araçlarla doğrular → yazar →
+`dilekce_denetle` ile denetler ve düzeltir → kaynak tablosu, eksik bilgiler ve avukat kontrol listesiyle
+teslim eder → `dilekce_kaydet` ile dosyaya yazar.
+
+- **Türler:** dava, cevap, cevaba cevap / ikinci cevap, istinaf, temyiz, bilirkişi raporuna itiraz ve
+  diğer beyanlar, idari dava (iptal, tam yargı, vergi), ceza (şikâyet, itiraz, istinaf), ihtarname.
+- **Denetim (`dilekce_denetle`):** HMK m.119, 129, 342 ve 364'teki zorunlu bölümler; makam başlığı
+  ("Sayın", "Nöbetçi", "Hakimliği", kesme işareti); yalnız taraf sıfatı; "bu ne dilekçesi?" konusu;
+  vakıa numarası; madde düzeyinde hukuki sebep; sonuçta "arz", masraf/vekâlet kalıbı, gerekçe; "bizden"
+  gibi kişiselleştirme; karşı vekile saldırı ve TCK m.128; künyesiz "yerleşik içtihat"; gereksiz kelime;
+  aşırı vurgu ve büyük harf. Her bulgu satır numarası, alıntı ve düzeltme önerisiyle döner.
+- **Biçim (`dilekce_kaydet`):** Times New Roman 12 (başlık 14), 1,5 satır aralığı, kenarlar 2,5 cm
+  (sol 3,5 cm), iki nokta hizalı etiketler. Dosyalar varsayılan olarak `Belgeler/Dilekceler/` klasörüne
+  yazılır. UDF dosyası UYAP Doküman Editörü'nde açılıp gerçek bilgilerle tamamlanır ve e-imzayla
+  imzalanır; araç imza atmaz.
+- **Örnek:** "Bu olaya göre kiracı vekili olarak cevap dilekçesi yaz, UDF olarak kaydet: …"
+  Örnek çıktılar: [tests/ornekler/](tests/ornekler/).
+
 ## Güncelleme
 
 Kurulum satırını (ya da yeni zip'teki kurulum dosyasını) tekrar çalıştırın; en son sürüm eski sürümün üzerine kurulur, ayarlar yenilenir.
@@ -135,7 +158,7 @@ Geliştirici kurulumu: `uv tool install git+https://github.com/hamzakabakcili-ui
 - Komutlar: `acik-hukuk kur | kaldir | dene | sunucu`.
 - Araçlar: `ictihat_ara` (mahkeme, daire, tarih, sıralama filtreli), `karar_getir` (tam metin ya da
   `odak` ile yalnız ilgili paragraflar), `madde_getir`, `mevzuat_ara`, `kanun_metni_getir`,
-  `bilinen_kanunlar`. Uzun metinler ~12.000 karakterlik parçalar hâlinde döner (token tasarrufu).
+  `bilinen_kanunlar`, `dilekce_denetle`, `dilekce_kaydet`. Uzun metinler ~12.000 karakterlik parçalar hâlinde döner (token tasarrufu).
 - Testler: `pytest tests/` (ağsız) ve `python tests/canli_mcp.py` (gerçek sitelerle uçtan uca, ~1 dk).
 - Kaynak sitelere saniyede en çok bir istek gönderilir; sunucu kendini User-Agent ile tanıtır.
 
@@ -144,7 +167,9 @@ Geliştirici kurulumu: `uv tool install git+https://github.com/hamzakabakcili-ui
 Kaynak sitelere bağlanan kod, Aydın Can Polatkan'ın
 [turk-hukuku-ictihat-mcp](https://github.com/aydincan/turk-hukuku-ictihat-mcp) ve
 [turk-hukuku-mevzuat-mcp](https://github.com/aydincan/turk-hukuku-mevzuat-mcp) projelerinden
-alınmıştır (MIT). Ayrıntı: [NOTICE.md](NOTICE.md). Lisans: MIT.
+alınmıştır (MIT). Dilekçe yöntemi Av. Ufuk Tekin'in TBB Eğitim Merkezi'ndeki "Dilekçe Yazım
+Teknikleri" eğitimine ve *Bir Dilekçenin Anatomisi* kitabına dayanır. Ayrıntı: [NOTICE.md](NOTICE.md).
+Lisans: MIT.
 
 ## Sorumluluk reddi
 
