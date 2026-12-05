@@ -75,35 +75,111 @@ def tam_metin(kanun: str) -> dict:
             "uzunluk": len(metin), "metin": metin}
 
 
-def _madde_ayikla(metin: str, no: int) -> str | None:
-    bas = re.search(rf"(?im)^\s*(?:MADDE|Madde)\s*0*{no}\b", metin)
+_HARF = "A-Za-zÇĞİÖŞÜçğıöşü"
+_BASLIK = rf"(?:(?:GEÇİCİ|Geçici|EK|Ek)\s+)?(?:MADDE|Madde)\s*0*\d+(?:\s*/\s*[{_HARF}])?\s*[-–]"
+
+
+def madde_numarasi(no: int | str) -> tuple[str, int, str]:
+    """Madde numarasını (tür, sayı, harf) olarak çözer.
+
+    Kabul edilenler: 344, "344", "5/A", "5/a", "geçici 1", "G.1", "ek 2", "Ek Madde 2".
+    tür: "" (asıl madde), "gecici" ya da "ek".
+    """
+    s = str(no).strip()
+    m = re.fullmatch(
+        rf"(?i)(?:(geçici|gecici|g|ek)\s*\.?\s*)?(?:madde\s*|m\s*\.\s*)?0*(\d+)\s*(?:/\s*([{_HARF}]))?",
+        s,
+    )
+    if not m:
+        raise ValueError(f"Madde numarası anlaşılamadı: {no!r}. Örnek: 344, \"5/A\", \"geçici 1\", \"ek 2\".")
+    on = (m.group(1) or "").lower()
+    tur = "gecici" if on in ("geçici", "gecici", "g") else ("ek" if on == "ek" else "")
+    return tur, int(m.group(2)), (m.group(3) or "").upper()
+
+
+def madde_etiketi(no: int | str) -> str:
+    tur, sayi, harf = madde_numarasi(no)
+    govde = f"{sayi}/{harf}" if harf else str(sayi)
+    return {"gecici": f"geçici m.{govde}", "ek": f"ek m.{govde}"}.get(tur, f"m.{govde}")
+
+
+def _madde_ayikla(metin: str, no: int | str) -> str | None:
+    tur, sayi, harf = madde_numarasi(no)
+    on = {"gecici": r"(?:GEÇİCİ|Geçici)\s+", "ek": r"(?:EK|Ek)\s+"}.get(tur, "")
+    harf_kalibi = rf"\s*/\s*[{harf}{harf.lower()}]" if harf else rf"(?!\s*/\s*[{_HARF}])"
+    bas = re.search(rf"(?m)^\s*{on}(?:MADDE|Madde)\s*0*{sayi}{harf_kalibi}\s*[-–]", metin)
+    if not bas and not harf and not tur:
+        # eski PDF'lerde tire düşebiliyor: asıl madde için tiresiz biçimi de dene
+        bas = re.search(rf"(?m)^\s*{on}(?:MADDE|Madde)\s*0*{sayi}\b(?!\s*/)", metin)
     if not bas:
         return None
-    kalan = metin[bas.start() + 1:]
-    son = re.search(rf"(?im)^\s*(?:MADDE|Madde)\s*0*{no + 1}\b", kalan)
-    bitis = bas.start() + 1 + son.start() if son else bas.start() + 2500
+    kalan = metin[bas.end():]
+    son = re.search(rf"(?m)^\s*{_BASLIK}", kalan)
+    if son and not tur and not harf:
+        # asıl maddede bir sonraki numaraya kadar git (metin içi satır başı atıflarına takılmamak için)
+        sonraki = re.search(rf"(?m)^\s*(?:MADDE|Madde)\s*0*(?:{sayi}\s*/\s*[{_HARF}]|{sayi + 1}\b)", kalan)
+        son = sonraki or son
+    bitis = bas.end() + son.start() if son else bas.start() + 2500
     return re.sub(r"[ \t]+", " ", metin[bas.start():bitis]).strip()
 
 
-def madde(kanun: str, madde_no: int) -> dict:
+_MULGA = re.compile(
+    rf"\s*{_BASLIK}\s*\((?:Mülga|Mulga)\s*:?\s*(\d{{1,2}}/\d{{1,2}}/\d{{4}})\s*[-–]\s*(\d+)\s*/\s*(\d+)\s*md"
+)
+
+
+def mulga_bilgisi(madde_metni: str | None) -> dict | None:
+    """Madde metni yalnızca bir mülga kaydıysa tarihini ve kaldıran kanunu döndürür."""
+    if not madde_metni:
+        return None
+    # yalnızca madde başlığının hemen ardından gelen kayıt: bir fıkranın mülga olması maddeyi mülga yapmaz
+    m = _MULGA.match(madde_metni)
+    if not m:
+        return None
+    return {"mulga_tarihi": m.group(1), "kaldiran_kanun": m.group(2), "kaldiran_madde": int(m.group(3))}
+
+
+def gecis_uyarisi(atif: str, mulga: dict) -> str:
+    return (
+        f"{atif} {mulga['mulga_tarihi']} tarihinde {mulga['kaldiran_kanun']} sayılı Kanunla yürürlükten "
+        f"kaldırılmıştır. Mülga olması dosyaya uygulanmadığı anlamına gelmez: kaldırma tarihinden önce "
+        f"açılmış (derdest) dava, yapılmış işlem ya da doğmuş hak için geçiş hükmüne bakın. "
+        f"Önce kaldıran kanunun geçici maddelerini (kanun_metni_getir(\"{mulga['kaldiran_kanun']}\") ya da "
+        f"mevzuat_ara(\"{mulga['kaldiran_kanun']}\")), sonra bu kanunun geçici maddelerini "
+        f"(madde_getir(kanun, \"geçici 1\") ...) okuyun. Geçiş hükmü yoksa derdest davalarda usul "
+        f"kuralının derhal uygulanması ilkesini ve kazanılmış hakları ayrıca değerlendirin; "
+        f"dilekçede maddeyi mülga olduğunu belirterek ve geçiş durumunu açıklayarak anın."
+    )
+
+
+def madde(kanun: str, madde_no: int | str) -> dict:
     """Bir kanunun belirli maddesinin resmî güncel metnini döndürür.
 
-    Dönen: {kanun, madde_no, mevzuat_id, kaynak, metin, atif}
+    madde_no: 344, "5/A", "geçici 1", "ek 2".
+    Dönen: {kanun, madde_no, mevzuat_id, kaynak, metin, atif, uyari, mulga}
     `metin` None ise madde bulunamamıştır (numara yanlış ya da mülga olabilir).
     """
+    etiket = madde_etiketi(madde_no)
     tm = tam_metin(kanun)
     m = _madde_ayikla(tm["metin"], madde_no)
+    atif = f"{tm['kanun']} {etiket}"
+    mulga = mulga_bilgisi(m)
+    if not m:
+        uyari = (f"{etiket} metinde bulunamadı. Numara yanlış olabilir ya da madde "
+                 f"mülga/değişik olabilir. Kaynağı elle kontrol edin: {tm['kaynak']}")
+    elif mulga:
+        uyari = gecis_uyarisi(atif, mulga)
+    else:
+        uyari = None
     return {
         "kanun": tm["kanun"],
         "madde_no": madde_no,
         "mevzuat_id": tm["mevzuat_id"],
         "kaynak": tm["kaynak"],
         "metin": m,
-        "atif": f"{tm['kanun']} m.{madde_no} (kaynak: {tm['kaynak']})",
-        "uyari": None if m else (
-            f"m.{madde_no} metinde bulunamadı. Numara yanlış olabilir ya da madde "
-            f"mülga/değişik olabilir. Kaynağı elle kontrol edin: {tm['kaynak']}"
-        ),
+        "atif": f"{atif} (kaynak: {tm['kaynak']})",
+        "mulga": mulga,
+        "uyari": uyari,
     }
 
 

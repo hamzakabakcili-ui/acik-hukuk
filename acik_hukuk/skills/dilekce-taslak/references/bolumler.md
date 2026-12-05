@@ -96,8 +96,12 @@ dayanağı madde düzeyinde göstermektir. Her madde `madde_getir` ile doğrulan
 ## 7. Sonuç ve istem (HMK m.119/1-ğ)
 Ölçü: **hâkim bu cümleyi gerekçeli kararın hüküm fıkrasına aynen alabilmeli.**
 - Gerekçe, ajitasyon, karşı tarafa saldırı yok (SONUC-GEREKCE).
-- **Masraf ve vekâlet ücreti istemi gereksizdir** (SONUC-MASRAF). Yargılama giderlerine resen hükmedilir (HMK
-  m.332/1) ve vekâlet ücreti de yargılama gideridir.
+- **Yargılama giderleri ve vekâlet ücreti** bendi son bent olarak yazılabilir; yaygın uygulamadır ve hata
+  değildir. Tekin'e göre gereksizdir, çünkü mahkeme resen hükmeder (HMK m.332/1). Varsayılan olarak yazılır;
+  avukat ya da büro istemiyorsa çıkarılır.
+- **Talepler rakamla kurulur.** Para alacağında tutar, faiz türü ve başlangıç tarihi; icra inkâr tazminatında
+  oran **ve hesaplanmış tutar**; davanın doğal yan istemleri de unutulmaz (genel kurul kararının iptalinde
+  kararın ilanı ve sicile tescili, TTK m.448/450; tapu iptalinde tescil; tedbirde teminat durumu).
 - **"Arz ederim" kullanılmaz** (SONUC-ARZ): hiyerarşi bildirir, oysa avukat ile mahkeme arasında hiyerarşi yoktur ve
   avukat bir hakkı talep etmektedir. "Rica ederim" de aynı sebeple kullanılmaz (SONUC-RICA). Doğrusu: "**talep
   ederim**".
@@ -112,7 +116,8 @@ dayanağı madde düzeyinde göstermektir. Her madde `madde_getir` ile doğrulan
 
   karar verilmesini vekil olarak talep ederim.
   ```
-  "Yargılama giderleri ve vekâlet ücretinin davalıya yükletilmesine" bendi yazılmaz (HMK m.332/1).
+  Vekâlet ücreti bendi istenirse son numaralı bent olur: "3. Yargılama giderleri ile vekâlet ücretinin
+  davalıya yükletilmesine," 
 
 ## 8. İmza (HMK m.119/1-h)
 ```

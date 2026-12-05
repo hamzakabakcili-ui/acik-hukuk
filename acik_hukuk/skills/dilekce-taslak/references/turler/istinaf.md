@@ -7,6 +7,11 @@ için HMK m.341'e bakılır. Sınır her yıl yeniden değerlenir; `madde_getir`
 
 Dilekçe, **kararı veren mahkemeye** verilir.
 
+İlk derecede ileri sürülen ve mahkemenin reddettiği ya da hiç incelemediği itiraz ve def'iler (zamanaşımı,
+hukuki yarar, dava şartları) istinaf sebebi olarak ayrıca yazılır. İstinafta yeni vakıa ve delil kural olarak
+ileri sürülemez (HMK m.357, `madde_getir` ile doğrula); bu yüzden ilk derecedeki savunma eksiksiz taşınır
+(SKILL.md, "Önceki savunmalara sadakat").
+
 ```
 # [İL] BÖLGE ADLİYE MAHKEMESİ BAŞKANLIĞINA
 # Gönderilmek Üzere

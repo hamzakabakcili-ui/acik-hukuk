@@ -9,7 +9,11 @@ Yazmadan önce kontrol et (kullanıcıya sor ya da kontrol listesine yaz):
 - Görevli ve yetkili mahkeme
 - Dava şartı arabuluculuk (ticari: TTK m.5/A, iş: 7036 s.K. m.3, tüketici: 6502 s.K. m.73/A; `madde_getir` ile doğrula)
 - Hak düşürücü süre ve zamanaşımı (ör. TMK m.161: öğrenmeden itibaren 6 ay, her hâlde 5 yıl)
-- Dava değeri ve harç; kısmi dava mı? (HMK m.107 belirsiz alacak davası 16.07.2026'da 7589 s.K. ile yürürlükten kaldırılmıştır; eski şablonları kullanma.)
+- Dava değeri ve harç; kısmi dava mı? Yeni davada belirsiz alacak davası açılmaz: HMK m.107, 16.07.2026'da
+  7589 s.K. ile yürürlükten kaldırıldı; kısmi davada talep HMK m.109/4 ile bir kez artırılabilir (`madde_getir`
+  ile doğrula). Bu not yalnız **yeni** dava içindir: 16.07.2026'dan önce açılmış belirsiz alacak davalarında
+  ve bu davalara verilen beyanlarda geçiş durumu araştırılır (SKILL.md, "Mülga madde ve geçiş hükmü"); taraflardan
+  birinin m.107'ye dayanan itiraz ya da savunması kendiliğinden düşürülmez.
 - İhtiyati tedbir veya ihtiyati haciz talebi var mı?
 
 ```

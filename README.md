@@ -15,9 +15,10 @@ Kararlar ve maddeler **resmî kaynaktan** çekilir; yapay zekânın karar numara
 künye her zaman araç çıktısından alınır. Her şey sizin bilgisayarınızda çalışır, ek ücret yoktur
 (Codex, ChatGPT aboneliğinize dahildir).
 
-> ⚠️ **Müvekkil gizliliği:** Codex'e yazdığınız her şey OpenAI'ın sunucularına gider.
-> Avukatlık Kanunu m.36 (sır saklama) ve KVKK gereği müvekkil adı, TC kimlik no, adres, dosya
-> numarası gibi bilgileri **yazmayın**; "Müvekkil A", "davalı şirket" gibi maskeleyin.
+> ⚠️ **Müvekkil gizliliği:** Codex'e yazdığınız ve yüklediğiniz her şey OpenAI'ın sunucularına gider.
+> Hangi müvekkil bilgisini paylaşacağınıza Avukatlık Kanunu m.36 (sır saklama) ve KVKK'yı gözeterek
+> siz karar verirsiniz. Belge yüklerseniz dilekçe oradaki gerçek bilgilerle doldurulur; bilgileri
+> maskeli verirseniz ("Müvekkil A", "davalı şirket") maske olduğu gibi korunur.
 
 ---
 
@@ -96,7 +97,7 @@ teslim eder → `dilekce_kaydet` ile dosyaya yazar.
   diğer beyanlar, idari dava (iptal, tam yargı, vergi), ceza (şikâyet, itiraz, istinaf), ihtarname.
 - **Denetim (`dilekce_denetle`):** HMK m.119, 129, 342 ve 364'teki zorunlu bölümler; makam başlığı
   ("Sayın", "Nöbetçi", "Hakimliği", kesme işareti); yalnız taraf sıfatı; "bu ne dilekçesi?" konusu;
-  vakıa numarası; madde düzeyinde hukuki sebep; sonuçta "arz", masraf/vekâlet kalıbı, gerekçe; "bizden"
+  vakıa numarası; madde düzeyinde hukuki sebep; sonuçta "arz" ve gerekçe; "bizden"
   gibi kişiselleştirme; karşı vekile saldırı ve TCK m.128; künyesiz "yerleşik içtihat"; gereksiz kelime;
   aşırı vurgu ve büyük harf; yapay zekâ kalıpları ("önemle belirtmek gerekir ki", "kritik öneme sahiptir",
   retorik soru, uzun tire). Her bulgu satır numarası, alıntı ve düzeltme önerisiyle döner. Yalnız üç kural
@@ -161,7 +162,8 @@ Geliştirici kurulumu: `uv tool install git+https://github.com/hamzakabakcili-ui
   `~/.claude` klasörü varsa skill'ler `~/.claude/skills/` altına da kopyalanır.
 - Komutlar: `acik-hukuk kur | kaldir | dene | sunucu`.
 - Araçlar: `ictihat_ara` (mahkeme, daire, tarih, sıralama filtreli), `karar_getir` (tam metin ya da
-  `odak` ile yalnız ilgili paragraflar), `madde_getir`, `mevzuat_ara`, `kanun_metni_getir`,
+  `odak` ile yalnız ilgili paragraflar), `madde_getir` ("5/A", "geçici 1", "ek 2" de olur; mülga
+  maddede geçiş hükmü uyarısı verir), `mevzuat_ara`, `kanun_metni_getir`,
   `bilinen_kanunlar`, `dilekce_denetle`, `dilekce_kaydet`. Uzun metinler ~12.000 karakterlik parçalar hâlinde döner (token tasarrufu).
 - Testler: `pytest tests/` (ağsız) ve `python tests/canli_mcp.py` (gerçek sitelerle uçtan uca, ~1 dk).
 - Kaynak sitelere saniyede en çok bir istek gönderilir; sunucu kendini User-Agent ile tanıtır.

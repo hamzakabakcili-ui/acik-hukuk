@@ -67,9 +67,6 @@ BOZUK = [
     ("HUKUKİ SEBEPLER : TMK m.161/1, HMK m.119", "HUKUKİ SEBEPLER : TMK, HMK ve ilgili mevzuat",
      "dava", "DAYANAK-ADSIZ", "uyari"),
     ("boşanmalarına karar verilmesini vekil olarak talep ederim.",
-     "boşanmalarına, yargılama giderleri ile vekâlet ücretinin davalıya yükletilmesine karar verilmesini "
-     "vekil olarak talep ederim.", "dava", "SONUC-MASRAF", "uyari"),
-    ("boşanmalarına karar verilmesini vekil olarak talep ederim.",
      "boşanmalarına karar verilmesini, zira davalı açıkça haksızdır, vekil olarak talep ederim.",
      "dava", "SONUC-GEREKCE", "uyari"),
     ("vekil olarak talep ederim.", "talep ederiz.", "dava", "SONUC-EDERIZ", "uyari"),
@@ -460,3 +457,13 @@ def test_yz_baglac_ve_tire_yogunlugu():
     assert ("YZ-BAGLAC", "uyari") in kurallar(ALTIN.replace("Komşu B bu konuda tanıklık etmeye hazırdır.", ek))
     tire = "Davalı — ihtara rağmen — ödeme yapmamıştır."
     assert ("YZ-TIRE", "uyari") in kurallar(ALTIN.replace("Komşu B bu konuda tanıklık etmeye hazırdır.", tire))
+
+
+def test_vekalet_ucreti_bendi_serbest():
+    metin = ALTIN.replace(
+        "boşanmalarına karar verilmesini vekil olarak talep ederim.",
+        "boşanmalarına, yargılama giderleri ile vekâlet ücretinin davalıya yükletilmesine karar verilmesini "
+        "vekil olarak talep ederim.")
+    assert metin != ALTIN
+    r = dilekce.denetle(metin, "dava")
+    assert (r["ozet"]["hata"], r["ozet"]["uyari"]) == (0, 0), r["bulgular"]
