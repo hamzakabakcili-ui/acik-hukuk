@@ -301,7 +301,8 @@ def dilekce_kaydet(metin: str, dosya_yolu: str = "", bicim: str = "ikisi") -> di
     sol 3,5 cm, iki yana yaslı; etiketli satırlar iki noktaya hizalı. Önce dilekce_denetle'den
     hatasız geçir. bicim: "udf", "docx" ya da "ikisi" (varsayılan). dosya_yolu: tam yol
     önerilir (uzantısız da olur); boş ya da göreli ise ~/Documents/Dilekceler altına yazılır.
-    Dosya adına kişisel veri koyma. UDF'yi kullanıcı UYAP editöründe açıp e-imzayla imzalar.
+    Dosya adına kişisel veri koyma. Aynı adlı dosya varsa üzerine yazılmaz, "-2" eki verilir;
+    dönen `dosyalar` yolunu kullanıcıya bildir. UDF'yi kullanıcı UYAP editöründe açıp e-imzayla imzalar.
     """
     return dilekce.kaydet(metin, dosya_yolu or None, bicim)
 

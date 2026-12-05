@@ -294,3 +294,50 @@ def test_mcp_araclari_kayitli():
     import asyncio
     adlar = {t.name for t in asyncio.run(server.mcp.list_tools())}
     assert {"dilekce_denetle", "dilekce_kaydet"} <= adlar
+
+
+# --- İnceleme bulgularının regresyon testleri ------------------------------------------
+
+def test_arz_ve_talep_iktisadi_anlamda_serbest():
+    metin = ALTIN.replace("Komşu B bu konuda tanıklık etmeye hazırdır.",
+                          "Kira bedeli bölgedeki arz ve talep durumuna uygundur.")
+    assert not any(k == "SONUC-ARZ" for k, _ in kurallar(metin))
+    for kalip in ("arz ederim.", "arz ve talep ederiz.", "arz olunur.", "arzederim."):
+        assert ("SONUC-ARZ", "hata") in kurallar(ALTIN.replace("vekil olarak talep ederim.", kalip))
+
+
+def test_alinti_satirlari_hata_vermez():
+    alinti = '> "Davalı vekili lehimize olan yerleşik içtihatları arz ederiz dedi."\n\nDELİLLER '
+    r = dilekce.denetle(ALTIN.replace("DELİLLER ", alinti, 1), "dava")
+    assert r["ozet"]["hata"] == 0, r["bulgular"]
+
+
+@pytest.mark.parametrize("etiket,hatali", [
+    ("İTİRAZ EDEN MÜŞTEKİ", False), ("İTİRAZ EDEN ŞÜPHELİ", False),
+    ("BİLİRKİŞİ RAPORUNA İTİRAZ EDEN DAVALI", True), ("ARA KARARINA İTİRAZ EDEN DAVALI", True),
+])
+def test_itiraz_eden_sifati(etiket, hatali):
+    metin = f"# İSTANBUL 3. SULH CEZA HAKİMLİĞİNE\n\n{etiket} : [A]\n"
+    assert (("TARAF-SIFAT", "hata") in kurallar(metin, "ceza")) is hatali
+
+
+def test_kaydet_noktali_ad_klasor_ve_uzerine_yazmama(tmp_path):
+    r = dilekce.kaydet(ALTIN, str(tmp_path / "Kira cevap 05.12.2026"), "udf")
+    assert Path(r["dosyalar"][0]).name == "Kira cevap 05.12.2026.udf"
+    r = dilekce.kaydet(ALTIN, str(tmp_path / "Kira cevap 05.12.2026.udf"), "udf")
+    assert Path(r["dosyalar"][0]).name == "Kira cevap 05.12.2026-2.udf"
+    r = dilekce.kaydet(ALTIN, str(tmp_path), "ikisi")
+    assert [Path(p).parent for p in r["dosyalar"]] == [tmp_path.resolve()] * 2
+    assert Path(r["dosyalar"][0]).name == "dilekce.udf"
+    # ikisi: ad-2 her iki uzantı için birlikte seçilir
+    (tmp_path / "ikili.docx").write_text("x")
+    r = dilekce.kaydet(ALTIN, str(tmp_path / "ikili"), "ikisi")
+    assert [Path(p).name for p in r["dosyalar"]] == ["ikili-2.udf", "ikili-2.docx"]
+    assert (tmp_path / "ikili.docx").read_text() == "x"
+    r = dilekce.kaydet(ALTIN, str(tmp_path / "ikili"), "docx", uzerine_yaz=True)
+    assert Path(r["dosyalar"][0]).name == "ikili.docx"
+
+
+def test_ek_listesi_etiket_degil():
+    b = model.ayristir("EKLER:\nEK-1: Polis tutanağı (1 sayfa)\nEK 2: Vekâletname\n")
+    assert [p.tur for p in b.paragraflar] == ["etiket", "govde", "govde"]

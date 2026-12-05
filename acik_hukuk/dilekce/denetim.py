@@ -192,7 +192,7 @@ def _bolumle(satirlar: list[str]) -> tuple[list[_Bolum], list[tuple[int, str]], 
 
 _HAKIMLIK_ISTISNA = ("sulh ceza", "infaz", "icra ceza", "tutukluluk", "cocuk hakimligi", "sorusturma")
 _TARAF_KELIMELERI = ("davaci", "davali", "sanik", "supheli", "musteki", "katilan", "sikayetci")
-_TARAF_ICERIK = ("itiraz", "cevap", "cevaba", "beyan", "rapor", "kararina", "veren", "sunan", "dilekce",
+_TARAF_ICERIK = ("rapora itiraz", "raporuna itiraz", "kararina itiraz", "karara itiraz", "cevap", "cevaba", "beyan", "rapor", "kararina", "veren", "sunan", "dilekce",
                  "talep eden davali", "talep eden davaci")
 _KISISEL_HATA = re.compile(
     r"\b(bizden|borcumuz(?:un|u|a)?|borçlarımız\w*|alacağımız\w*|alacaklarımız\w*|mallarımız\w*|"
@@ -223,7 +223,9 @@ _GEREKSIZ = [
     (re.compile(r"\bhaksız\s+ve\s+hukuka\s+aykırı\b", re.I),
      "kalıp ikileme — hangisi olduğunu somut olarak göster"),
 ]
-_ARZ = re.compile(r"\barz\b|\barz\s*(ve|ederim|ederiz|olunur)|\barzederim|\barzederiz|\barz-ı\b", re.I)
+# yalnız hitap kalıpları; iktisattaki "arz ve talep (durumu)" yakalanmaz
+_ARZ = re.compile(r"\barz\s+(ve\s+talep\s+)?eder(im|iz)\b|\barz\s+olunur\b|\barzeder(im|iz)\b|"
+                  r"\barz-ı\s+hal\b|\barz\s+ve\s+beyan\s+eder(im|iz)\b", re.I)
 _RICA = re.compile(r"\brica\s+eder(im|iz)\b", re.I)
 _MASRAF = re.compile(r"(vek[âa]let\s+ücret\w*|yargılama\s+gider\w*|masraf\w*)[^.]{0,120}?"
                      r"(yüklet\w*|yüklen\w*|tahmil\w*|ödetil\w*|karşı\s+taraf\w*\s+üzerin\w*)", re.I)
@@ -239,9 +241,17 @@ def _kisa(s: str, n: int = 90) -> str:
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
+def _alinti_mi(satir: str) -> bool:
+    s = satir.strip()
+    return s.startswith(">") and not s.startswith(">>")
+
+
 def _satir_bul(satirlar: list[str], desen: re.Pattern, bas: int = 1) -> list[tuple[int, re.Match]]:
+    """Deseni satır satır arar; blok alıntı ("> …") satırlarını atlar: alıntı aynen kopyalanır."""
     sonuc = []
     for no in range(bas, len(satirlar) + 1):
+        if _alinti_mi(satirlar[no - 1]):
+            continue
         for m in desen.finditer(satirlar[no - 1]):
             sonuc.append((no, m))
     return sonuc

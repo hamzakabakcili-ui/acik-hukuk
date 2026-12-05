@@ -75,13 +75,14 @@ ETIKET_RE = re.compile(
     r"^(?P<etiket>[A-ZÇĞİÖŞÜÂÎÛ][A-ZÇĞİÖŞÜÂÎÛ0-9 .,'’/()\-]{0,48}?)\s*:\s?(?P<deger>.*)$"
 )
 NUMARA_RE = re.compile(r"^(?P<no>\d{1,3}[.)]|[a-zçğıöşü][.)]|-|•)\s+(?P<metin>.+)$")
+EK_RE = re.compile(r"^EK[\s-]*\d+\s*:", re.I)   # "EK-1: …" ek listesi satırı, etiket değil
 VURGU_RE = re.compile(r"(\*\*.+?\*\*|\*[^*\s][^*]*?\*)")
 
 
 def etiket_mi(satir: str) -> re.Match | None:
     """'DAVACI   : ...' biçimindeki satırı tanır. Etiket en az iki harf ve tümü büyük harf olmalı."""
     m = ETIKET_RE.match(satir.strip())
-    if not m:
+    if not m or EK_RE.match(satir.strip()):
         return None
     etiket = m.group("etiket").strip()
     harfler = [c for c in etiket if c.isalpha()]
@@ -195,7 +196,8 @@ def ayristir(metin: str) -> Belge:
             paragraflar.append(acik)
             continue
 
-        if acik is not None and acik.tur in ("govde", "numarali", "devam", "ic"):
+        if acik is not None and acik.tur in ("govde", "numarali", "devam", "ic") \
+                and not EK_RE.match(yalin):
             _birlestir(acik, yalin)
             continue
 
