@@ -1,6 +1,8 @@
 # Bir dilekçenin anatomisi: 9 bölüm (HMK m.119 izleği)
 
 Parantez içindeki kodlar, `dilekce_denetle` bulgularındaki kural kodlarıdır.
+Bu bölümdeki biçim ve üslup kuralları (makam başlığı, taraf sıfatı, "arz", unvan) **uyarı** düzeyindedir:
+varsayılan olarak uygulanır, kullanıcının üslubu farklıysa ona uyulur. Yalnız zorunlu bölümlerin eksikliği hatadır.
 
 ## 1. Makamın adı (HMK m.119/1-a)
 Ortalı, büyük harf, `# ` ile yazılır.

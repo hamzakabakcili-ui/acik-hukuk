@@ -8,6 +8,17 @@ description: Türk usul hukukuna ve Av. Ufuk Tekin'in "dilekçenin anatomisi" y�
 İyi dilekçe, müvekkilin talebini muhatabına **eksiksiz ve en az yorarak** aktaran, hâkimin en büyük dikkatle
 okuduğu metindir. Sonucu kazanan dilekçe değildir. "Uzun dilekçe yoktur, **uzatılmış** dilekçe vardır."
 
+## Serbestlik
+Bu skill bir kalıp değil, deneyimli bir meslektaşın el kitabıdır. Kesin kurallar dışındaki her şey **öneridir**:
+- Şablonlar (`references/turler/`) birer **örnektir**. Bölüm sırası, ara başlıklar, numaralandırma ve anlatım
+  tekniği olaya göre değiştirilir; olaya uymayan bölüm çıkarılır, gereken bölüm eklenir. Şablon doldurulmaz,
+  dilekçe yazılır.
+- Tekin'in üslup tercihleri ("arz" yerine "talep", başlıkta "Sayın" yok, "talep ederiz" yerine "vekil olarak
+  talep ederim") varsayılandır. Kullanıcı ya da büronun yerleşik üslubu farklıysa ona uyulur.
+- Kullanıcı kısa ya da hızlı bir dilekçe isterse planlama tablosu ve uzun teslim paketi atlanır.
+- Hukuki argümanı kurmak, vakıaları seçmek ve sıralamak senin muhakemendir; rehberler buna yardım eder,
+  yerine geçmez.
+
 ## Kesin kurallar
 1. **Doğrulanmamış atıf yok.** Her karar `ictihat_ara` + `karar_getir` ile bulunmuş ve okunmuş, her madde
    `madde_getir` ile çekilmiş olmalı. Künye araç çıktısındaki `atif` dizesiyle **aynen** yazılır. Alıntı karar
@@ -19,7 +30,19 @@ okuduğu metindir. Sonucu kazanan dilekçe değildir. "Uzun dilekçe yoktur, **u
 4. Dilekçe metnine "taslaktır" notu yazılmaz. Avukat kontrolü gerektiği sohbette söylenir.
 5. **Süre** varsa (cevap, istinaf, temyiz, itiraz, idari dava) ilgili madde `madde_getir` ile doğrulanır ve
    teslimde kullanıcıya hatırlatılır.
-6. Teslimden önce `dilekce_denetle` **hata: 0** vermelidir.
+6. Teslimden önce `dilekce_denetle` **hata: 0** vermelidir. Hata düzeyinde yalnız şunlar vardır: zorunlu bölüm
+   eksikliği (HMK m.119 vb.), künyesiz "yerleşik içtihat" iddiası ve karşı vekile kişisel saldırı. Geri kalan
+   bulgular uyarıdır.
+
+## Dil ve üslup
+Dilekçe deneyimli bir avukatın elinden çıkmış gibi okunmalı; yapay zekâ metni gibi değil. Ayrıntı: `references/dil.md`.
+- **Hukuk dili:** terim doğru ve tutarlı (kanunun terimi), cümle kısa ve tek iddialı, kanun diline yakın.
+- **Somutluk:** soyut sıfat yerine tarih, tutar, belge, madde. Kesinlik delilden gelir, "açıkça" kelimesinden değil.
+- **Yazma:** "önemle belirtmek gerekir ki", "unutulmamalıdır ki", "kritik öneme sahiptir", "kuşkusuz",
+  "sadece … değil, aynı zamanda", paragraf sonu "Sonuç olarak/Özetle", retorik soru, art arda "bu bağlamda /
+  öte yandan", uzun tire (—), üçlü sıfat dizileri, genel geçer açılış cümlesi, "Yüce Mahkemeniz" övgüsü.
+- **Ton:** ölçülü, duygusuz, saygılı. Haklılık olayın kendisinden anlaşılmalı.
+- Son okumada her cümleye sor: "Bunu yirmi yıllık bir avukat böyle yazar mıydı?"
 
 ## Akış
 
@@ -28,13 +51,13 @@ Dilekçe türü ve makam · taraflar ve sıfatları (maskeli) · dosya no ve kar
 olaylar ve tarihleri · eldeki deliller · talep (ve dava değeri) · tebliğ/öğrenme tarihi (süre için).
 Dilekçe ilk görüşmeyle başlar. Talebe hizmet etmeyen bilgiyi isteme, gereken bilgiyi eksik bırakma.
 
-### 2. Planla — dilekçeden önce tablo
+### 2. Planla: dilekçeden önce tablo
 Her vakıa için tek satır. Delili veya normu olmayan satır ya düşer ya da kullanıcıya sorulur:
 
 | # | Vakıa (kısa) | Delil | Norm (madde) | Yargı → Talep |
 |---|---|---|---|---|
 
-Bu tabloyu kullanıcıya göster. Ardından yapısal tekniği seç: varsayılan **ters piramit** (en vurucu vakıa
+Bu tabloyu kullanıcıya göster (kısa dilekçede ya da kullanıcı hızlı yazmanı isterse atla). Ardından yapısal tekniği seç: varsayılan **ters piramit** (en vurucu vakıa
 başta); süreç anlatımında kronolojik; çok başlıklı uyuşmazlıkta olgusal gruplama. Ayrıntı:
 `references/anlatim.md`.
 
@@ -43,7 +66,7 @@ Tablodaki her norm için `madde_getir`, gerekiyorsa her vakıa grubu için `icti
 (alıntı yapılacaksa tam metin). Görevli daireyi ve güncel kararı `hukuki-arastirma`'daki gibi bul. Aleyhe güncel
 karar çıkarsa dilekçeye koymasan da kullanıcıya bildir.
 
-### 4. Yaz — işaretleme dili
+### 4. Yaz: işaretleme dili
 Metni aşağıdaki sade işaretlemeyle yaz. `dilekce_kaydet` bunu UDF ve DOCX biçimine çevirir; biçimi elle verme.
 
 ```
@@ -114,8 +137,10 @@ Yazmadan önce türün dosyasını oku:
 Kapsam dışı (istenirse genel kurallarla yaz, `tur="diger"`): icra takibi, arabuluculuk başvurusu, AYM bireysel
 başvuru formu.
 
-### 5. Denetle — `dilekce_denetle(metin, tur)`
-- `hata` bulguları düzeltilmeden teslim edilmez. `uyari` bulgularını ya düzelt ya da gerekçesini kullanıcıya söyle.
+### 5. Denetle: `dilekce_denetle(metin, tur)`
+- `hata` bulguları düzeltilmeden teslim edilmez. `uyari` bulguları öneridir: yerindeyse düzelt; olay ya da
+  kullanıcının üslubu farklısını gerektiriyorsa bırak ve teslimde tek cümleyle belirt. `YZ-` ile başlayan
+  uyarıları (yapay zekâ kalıpları) ise her zaman düzelt.
 - Düzelt ve yeniden denetle, en çok 3 tur. Kural kodlarının açıklaması `references/uslup.md` ve
   `references/bolumler.md`'dedir.
 - Denetleyici biçimsel kuralları yakalar. Hukuki doğruluğu denetlemez. Bu sende kalır.
@@ -131,6 +156,7 @@ başvuru formu.
 - Künyeler `atif` ile birebir mi? Alıntılar aynen mi?
 
 ### 7. Teslim
+Kısa istekte yalnız 1, 3 ve 5 yeterlidir.
 1. **Dilekçe metni** (işaretlemeli, kopyalanabilir).
 2. **Kullanılan kaynaklar** tablosu: atıf · kaynak linki · dilekçedeki yeri (vakıa no).
 3. **Eksik bilgiler**: yer tutucuların listesi.
@@ -150,6 +176,7 @@ isterse düzeltilmiş metni yaz ve kaydet. Dilekçedeki gerçek kişisel veriler
 - `references/bolumler.md`: 9 bölüm (makam, taraflar, konu, açıklamalar, deliller, hukuki sebepler, sonuç,
   imza, ekler), doğru/yanlış örneklerle
 - `references/anlatim.md`: yapısal teknikler, anlatım teknikleri, tasım (altlama) ve vakıa zinciri
+- `references/dil.md`: hukuk dili, yapay zekâ kalıpları ve yerlerine yazılacaklar
 - `references/uslup.md`: gereksiz kelime listesi, kişiselleştirme, meslektaşa saygı, TCK m.128, vurgu
 - `references/atif-alinti.md`: künye, doğrudan ve dolaylı alıntı, dipnot, dilekçe ve rapora atıf biçimleri
 - `references/bicim.md`: tipografi ve UDF/DOCX çıktısı

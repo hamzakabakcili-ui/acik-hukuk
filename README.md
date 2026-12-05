@@ -8,7 +8,7 @@ Codex'e (ve Claude'a) **Türk içtihatı ve mevzuatı** araması kazandıran üc
 - **Mevzuat:** mevzuat.gov.tr'deki güncel metinler, madde madde: kanunlar, yönetmelikler, tebliğler,
   Cumhurbaşkanlığı kararnameleri/yönetmelikleri/genelgeleri, KHK'ler, tüzükler
 - **Skill'ler:** `hukuki-arastirma` (künyesi doğrulanmış araştırma notu), `dilekce-taslak` (dilekçe yazımı)
-- **Dilekçe:** Av. Ufuk Tekin'in "dilekçenin anatomisi" yöntemine göre yazar, 30'a yakın kuralla denetler,
+- **Dilekçe:** Av. Ufuk Tekin'in "dilekçenin anatomisi" yöntemine göre yazar, 30'u aşkın kuralla denetler (hukuk dili ve yapay zekâ kalıpları dahil),
   **UYAP (.udf)** ve/veya **Word (.docx)** olarak kaydeder
 
 Kararlar ve maddeler **resmî kaynaktan** çekilir; yapay zekânın karar numarası uydurmaması için
@@ -98,7 +98,10 @@ teslim eder → `dilekce_kaydet` ile dosyaya yazar.
   ("Sayın", "Nöbetçi", "Hakimliği", kesme işareti); yalnız taraf sıfatı; "bu ne dilekçesi?" konusu;
   vakıa numarası; madde düzeyinde hukuki sebep; sonuçta "arz", masraf/vekâlet kalıbı, gerekçe; "bizden"
   gibi kişiselleştirme; karşı vekile saldırı ve TCK m.128; künyesiz "yerleşik içtihat"; gereksiz kelime;
-  aşırı vurgu ve büyük harf. Her bulgu satır numarası, alıntı ve düzeltme önerisiyle döner.
+  aşırı vurgu ve büyük harf; yapay zekâ kalıpları ("önemle belirtmek gerekir ki", "kritik öneme sahiptir",
+  retorik soru, uzun tire). Her bulgu satır numarası, alıntı ve düzeltme önerisiyle döner. Yalnız üç kural
+  teslimi engeller (zorunlu bölüm eksikliği, künyesiz içtihat iddiası, karşı vekile saldırı); üslup kuralları
+  uyarıdır ve büronun kendi üslubuna göre bırakılabilir.
 - **Biçim (`dilekce_kaydet`):** Times New Roman 12 (başlık 14), 1,5 satır aralığı, kenarlar 2,5 cm
   (sol 3,5 cm), iki nokta hizalı etiketler, ortalı bölüm başlıkları (`## AÇIKLAMALAR`), Romen rakamlı ara
   başlıklar (`### I.`), kalın vakıa numaraları ve alt ortada sayfa numarası. Dosyalar varsayılan olarak `Belgeler/Dilekceler/` klasörüne
